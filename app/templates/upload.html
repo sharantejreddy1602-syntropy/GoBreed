@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoBreed - Upload & Identify</title>
+    <link rel="stylesheet" href="/css/upload.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <a href="/dashboard" class="logo">GoBreed</a>
+        </div>
+        <div class="header-right">
+            <a href="/dashboard" class="home-btn">Home</a>
+            <form method="post" action="/logout">
+                <button class="logout-btn" type="submit">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Main Body -->
+    <main class="main">
+
+        <!-- Upload Box -->
+        <div class="upload-section">
+            <p class="section-eyebrow">Breed Detection</p>
+            <h1 class="section-title">What breed is your cattle?</h1>
+            <p class="section-sub">Upload a clear photo of your cattle and our AI will instantly identify the breed along with a confidence score.</p>
+
+            <div class="upload-box" id="uploadBox">
+                <div class="upload-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                </div>
+                <p class="upload-label">Drag & drop your image here</p>
+                <p class="upload-or">or</p>
+                <label class="upload-btn" for="fileInput">Choose a Photo</label>
+                <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+                <p class="upload-hint">Supports JPG, PNG, WEBP</p>
+            </div>
+        </div>
+
+        <!-- Preview + Loading -->
+        <div class="preview-section" id="previewSection" style="display:none;">
+            <img id="previewImg" src="" alt="Uploaded cattle" class="preview-img">
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner"></div>
+                <p>Analysing breed...</p>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div class="result-section" id="resultSection" style="display:none;">
+
+            <!-- Prediction Banner -->
+            <div class="prediction-banner">
+                <div class="pred-block">
+                    <span class="pred-label">Detected Breed</span>
+                    <span class="pred-value" id="breedName">—</span>
+                </div>
+                <div class="pred-divider"></div>
+                <div class="pred-block">
+                    <span class="pred-label">Confidence Score</span>
+                    <span class="pred-value accent" id="confidenceScore">—</span>
+                </div>
+                <button class="try-again-btn" onclick="resetPage()">Try Another →</button>
+            </div>
+
+            <!-- Breed Info -->
+            <div class="breed-info-section" id="breedInfoSection">
+                <div class="breed-info-left" id="breedInfoLeft">
+                    <!-- filled by JS -->
+                </div>
+                <div class="breed-info-right">
+                    <img id="breedImage" src="" alt="Breed image" class="breed-img">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Error -->
+        <div class="error-banner" id="errorBanner" style="display:none;">
+            <p id="errorMsg">Something went wrong.</p>
+            <button onclick="resetPage()">Try Again</button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-socials">
+                <a href="#" class="footer-social-link" title="Instagram">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                </a>
+                <a href="#" class="footer-social-link" title="Facebook">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                </a>
+                <a href="#" class="footer-social-link" title="YouTube">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </a>
+            </div>
+            <p class="copyright">&copy; 2025 GoBreed. All rights reserved. Vellore Institute of Technology.</p>
+        </div>
+    </footer>
+
+    <script>
+    // ── BREED DATABASE ──
+    const breedData = {
+        "Jaffrabadi": {
+            image: "/images/jaffrabadi.png",
+            origin: "Gir Somnath and Amreli districts of Gujarat, India — specifically the Jafrabad region.",
+            appearance: "One of the heaviest Indian buffalo breeds. Massive build with a large, heavy head, curved horns that sweep back, and a deep chest. Predominantly black with occasional white markings.",
+            diet: "Primarily fed green fodder (napier grass, sorghum, sugarcane tops), dry fodder (wheat straw, paddy straw), and concentrate feed rich in protein and minerals. Requires high nutritional intake due to its large size.",
+            milkYield: "Produces 1,500–2,500 litres per lactation with milk fat content of 7–8%, making it highly prized for ghee and cheese production.",
+            temperament: "Docile and calm. Adapts well to hot and humid climates. Suited for both draught work and dairy farming.",
+            uses: "Primarily used for milk production. Also used for heavy agricultural work. Hides are used in leather industry.",
+            funFact: "The Jaffrabadi is recognised as one of the most productive buffalo breeds in the world and is exported to several countries including Brazil and Bulgaria."
+        },
+        "Banni": {
+            image: "/images/banni.png",
+            origin: "Banni grasslands of Kutch district, Gujarat, India — one of Asia's largest grassland ecosystems.",
+            appearance: "Medium to large sized buffalo. Deep black or dark grey coat, with a relatively flat forehead and moderately curved horns. Known for its strong, sturdy legs well-adapted to marshy terrain.",
+            diet: "Grazes extensively on natural grassland vegetation including wild grasses, sedges, and aquatic plants. In captivity fed wheat straw, green fodder and oil cake supplements.",
+            milkYield: "Produces 1,800–2,200 litres per lactation with a fat content of 7–8%. Known for consistency of yield even in harsh conditions.",
+            temperament: "Highly resilient and hardy. Exceptionally well-adapted to extreme temperatures (both hot summers and cold winters of Kutch). Semi-wild grazing behaviour.",
+            uses: "Primarily dairy. The Maldhari pastoralist communities of Kutch have herded Banni buffaloes for centuries. Their milk is used to produce butter, ghee and the famous Kutchi cream.",
+            funFact: "Banni buffaloes can walk up to 20 km daily in search of grazing and are known to swim across water bodies. They received Geographical Indication (GI) tag status in India in 2011."
+        },
+        "Kankrej": {
+            image: "/images/kankrej.png",
+            origin: "Kankrej taluka of Banaskantha district, Gujarat, and parts of Rajasthan, India.",
+            appearance: "Large and handsome zebu cattle. Silver-grey to iron-grey coat that darkens around the neck and shoulders in males. Lyre-shaped horns curving outward then upward. Prominent hump and large drooping ears.",
+            diet: "Thrives on dry and sparse vegetation. Fed bajra (pearl millet) straw, groundnut haulms, green sorghum, and cotton seed cake. Highly efficient at converting low-quality roughage into energy.",
+            milkYield: "Cows yield 900–1,400 litres per lactation. Milk has moderate fat content. Primarily valued as a dual-purpose breed.",
+            temperament: "Active, spirited and energetic. Exceptionally strong for draught work. Can be difficult to handle due to its vigorous temperament but responds well to gentle handling.",
+            uses: "Famous as a superior draught breed — Kankrej bullocks are prized for their speed and endurance in agricultural operations and transport. Also used for milk production.",
+            funFact: "Kankrej cattle were exported to Brazil in the 19th century where they contributed to the development of the Nelore breed, now the most common beef cattle in the world."
+        },
+        "Gir": {
+            image: "/images/gir.png",
+            origin: "Gir forest region of Saurashtra, Gujarat, India — also found in parts of Rajasthan and Maharashtra.",
+            appearance: "Distinctive domed forehead (Roman nose), long pendulous ears that curl like a leaf. Red and white or yellow and white patterned coat. Well-developed hump. Considered one of the most beautiful Indian cattle breeds.",
+            diet: "Highly adaptable. Feeds on green fodder, wheat straw, jowar, maize and concentrate mixtures. Efficient at metabolising coarse feed in arid and semi-arid conditions.",
+            milkYield: "High milk producer — yields 1,200–1,800 litres per lactation with A2 beta-casein milk, which is considered nutritionally superior and easier to digest.",
+            temperament: "Gentle, docile and easy to manage. Highly heat-tolerant. Known for strong maternal instincts and adaptability to varied environments.",
+            uses: "Primarily dairy cattle. Highly valued for its A2 milk which commands premium prices. Exported widely to Brazil, USA, Mexico and Israel where Gir-cross breeds perform exceptionally.",
+            funFact: "Gir cattle in Brazil (known as Guzerat) have become the backbone of the country's tropical dairy industry. Brazilian Gir cows have been selectively bred to produce over 10,000 litres per lactation."
+        }
+    };
+
+    // ── HANDLE FILE SELECT ──
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('previewSection').style.display = 'block';
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            document.getElementById('uploadBox').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorBanner').style.display = 'none';
+            document.querySelector('.upload-section').scrollIntoView({ behavior: 'smooth' });
+        };
+        reader.readAsDataURL(file);
+
+        // Send to model
+        uploadToModel(file);
+    }
+
+    // ── UPLOAD TO MODEL ──
+    async function uploadToModel(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.status === 401) {
+                window.location.assign('/login');
+                return;
+            }
+            const data = await response.json();
+
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+
+            showResult(data.breed, data.confidence);
+
+        } catch (err) {
+            showError('Could not connect to the server. Please try again.');
+        }
+    }
+
+    // ── SHOW RESULT ──
+    function showResult(breed, confidence) {
+        document.getElementById('loadingOverlay').style.display = 'none';
+        document.getElementById('breedName').textContent = breed;
+        document.getElementById('confidenceScore').textContent = confidence + '%';
+
+        // Breed info
+        const info = breedData[breed];
+        if (info) {
+            document.getElementById('breedImage').src = info.image;
+            document.getElementById('breedInfoLeft').innerHTML = `
+                <h2 class="info-title">${breed} Cattle</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-icon">📍</span>
+                        <div>
+                            <p class="info-label">Origin</p>
+                            <p class="info-text">${info.origin}</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🐄</span>
+                        <div>
+                            <p class="info-label">Appearance</p>
+                            <p class="info-text">${info.appearance}</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🌿</span>
+                        <div>
+                            <p class="info-label">Diet & Food Habits</p>
+                            <p class="info-text">${info.diet}</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🥛</span>
+                        <div>
+                            <p class="info-label">Milk Yield</p>
+                            <p class="info-text">${info.milkYield}</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🧠</span>
+                        <div>
+                            <p class="info-label">Temperament</p>
+                            <p class="info-text">${info.temperament}</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🏡</span>
+                        <div>
+                            <p class="info-label">Primary Uses</p>
+                            <p class="info-text">${info.uses}</p>
+                        </div>
+                    </div>
+                    <div class="info-item fun-fact">
+                        <span class="info-icon">💡</span>
+                        <div>
+                            <p class="info-label">Did You Know?</p>
+                            <p class="info-text">${info.funFact}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            document.getElementById('breedImage').src = '';
+            document.getElementById('breedInfoLeft').innerHTML = `
+                <h2 class="info-title">${breed}</h2>
+                <p class="info-text">Breed detected successfully. Detailed information coming soon.</p>
+            `;
+        }
+
+        document.getElementById('resultSection').style.display = 'block';
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ── SHOW ERROR ──
+    function showError(msg) {
+        document.getElementById('loadingOverlay').style.display = 'none';
+        document.getElementById('errorMsg').textContent = msg;
+        document.getElementById('errorBanner').style.display = 'flex';
+    }
+
+    // ── RESET ──
+    function resetPage() {
+        document.getElementById('uploadBox').style.display = 'flex';
+        document.getElementById('previewSection').style.display = 'none';
+        document.getElementById('resultSection').style.display = 'none';
+        document.getElementById('errorBanner').style.display = 'none';
+        document.getElementById('fileInput').value = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Drag & drop
+    const box = document.getElementById('uploadBox');
+    box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('drag-over'); });
+    box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+    box.addEventListener('drop', (e) => {
+        e.preventDefault();
+        box.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            document.getElementById('fileInput').files = dt.files;
+            handleFileSelect({ target: { files: [file] } });
+        }
+    });
+    </script>
+
+</body>
+</html>

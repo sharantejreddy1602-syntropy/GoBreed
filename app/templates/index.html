@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cattle Breed Recognition</title>
+</head>
+<body>
+    <h1>Cattle Breed Recognition</h1>
+
+    <form action="/predict/" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button type="submit">Predict</button>
+    </form>
+
+    {% if prediction %}
+        <h2>Predicted Breed: {{ prediction }}</h2>
+    {% endif %}
+
+</body>
+</html>

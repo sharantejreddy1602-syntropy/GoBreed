@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoBreed | Hallikar 3 error review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.53 "Segoe UI",Arial,sans-serif;color:#122e2e;background:#f5f6f1;--g:#156052;--s:#556466;--r:#9b4126;--b:#dae3db}main{max-width:1190px;margin:auto;padding:28px clamp(14px,3vw,42px) 50px}header{border-top:5px solid var(--g);padding-top:18px}h1,h2{font-weight:normal;font-family:Georgia,serif;letter-spacing:-.02em;line-height:1.13;margin:9px 0 14px}h1{font-size:clamp(34px,4.5vw,53px)}h2{font-size:28px}h3{margin:15px 0 5px;font-size:18px}small{display:block;color:var(--g);text-transform:uppercase;font-size:12px;letter-spacing:.1em;font-weight:700}p{max-width:95ch;margin:9px 0 15px}a{color:var(--g);text-underline-offset:3px}section{margin:20px 0;background:#fff;border:1px solid var(--b);border-radius:10px;padding:clamp(13px,2.3vw,24px)}.muted,figcaption{font-size:14px;color:var(--s)}.bar,nav{display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px}nav a{font-size:14px;font-weight:600}.cards,.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}.cards>div{border-top:2px solid #91b1a9;padding:9px 6px 1px;font-size:15px}.cards b{display:block;font:32px/1.3 Georgia;color:var(--g)}figure{margin:0;min-width:0}figure img{display:block;width:100%;height:100%;object-fit:contain}figcaption{margin-top:6px}.photos .contain{height:clamp(175px,21vw,270px);background:#253635;overflow:hidden;border-radius:6px}
+select,button{font:inherit;font-size:14px;color:var(--g);background:white;border-radius:6px;border:1px solid #91a5a1;padding:8px 10px;cursor:pointer;max-width:100%}button:hover,button:focus{background:#e4eeea}.bar{margin:12px 0}.scroll{overflow:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:right;padding:9px 13px;border-bottom:1px solid var(--b)}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--s);background:#f3f6f2}td strong,.H{color:var(--g);font-weight:650}.B{color:var(--r);font-weight:650}.focus{background:#eff6ed}.pair{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}.square{position:relative;width:100%;aspect-ratio:1;background:#7c7468;border-radius:6px}.square span{position:absolute;outline:2px solid #ffec55;box-shadow:0 0 0 3px #24270b;pointer-events:none}.chart{display:grid;grid-template-columns:120px minmax(80px,1fr) 100px;align-items:center;gap:12px;font-size:14px;max-width:760px}.track{height:17px;border-radius:3px;background:#e5e9e2;overflow:hidden}.track>div{height:100%;background:#307765}.tag{background:#eaf0e9;border-radius:5px;padding:4px 10px;font-size:14px;color:#234e43}.smaller{font-size:14px}.compact{margin:3px 0}.compact button{padding:4px 8px}details{border-top:1px solid var(--b);margin-top:16px;padding:12px 0}summary{font-weight:600;cursor:pointer}#list{max-height:440px}#list th{position:sticky;top:0}#case{scroll-margin-top:10px}#position{font-variant-numeric:tabular-nums}#references{margin-bottom:6px}
+@media(max-width:780px){.pair{grid-template-columns:1fr;gap:6px}.photos,.cards{grid-template-columns:1fr;gap:10px}.square{max-width:320px}.photos .contain{height:238px}.cards b{font-size:26px}.chart{grid-template-columns:74px 1fr 90px;gap:6px}.cards>div{padding:5px}td,th{padding:7px}}
+</style></head><body><main>
+<header><small>GoBreed &nbsp; / &nbsp; Classification validation &nbsp; / &nbsp; Approach B</small>
+<h1>Why Hallikar 3 was called Bargur</h1>
+<p>All 21 mistakes came from the same linked photo sequence. The masks follow the foreground animal. The main issue appears to be how the classifier interprets this animal across different viewpoints after training on isolated cattle.</p>
+<nav><a href="#case">Inspect 21 photos</a><a href="#coverage">Training examples</a><a href="#sensitivity">Sensitivity checks</a><a href="#all">All decisions</a><a href="cases.csv">Download CSV</a></nav></header>
+<div class="cards"><div><b>18 of 21</b>already predicted as Bargur in original Approach B</div><div><b>17 of 21</b>still predicted as Bargur with the full photo and the tuned run’s classifier</div><div><b>97.2%</b>median overlap between the two predicted masks</div></div>
+<section><small>What the runs show</small><h2>One sequence accounts for all 21 errors</h2>
+<p>Hallikar 3 accounts for 62 of the 82 Hallikar validation photos. It had 36 correct predictions, 21 Bargur predictions, one Gir prediction and four missing masks. Across the other 20 Hallikar photos, 19 were correct and one was called Gir.</p>
+<div class="scroll"><table><thead><tr><th>Classifier used on the same 21 photos</th><th>Full input</th><th>Old mask</th><th>Fine-tuned mask</th></tr></thead><tbody id="cross"></tbody></table></div>
+<p class="muted">Cells count predictions of <b>Bargur</b> out of 21. Green shading marks the original combinations. Read across a row to hold the classifier fixed. Read down a column to hold the input fixed. The set was selected because the final combination failed, so these counts cannot estimate overall accuracy.</p>
+<p>With its full input, Experiment 21 got 18 correct, called two Bargur and one Gir. Switching only the input to the tuned mask increased its Bargur calls from two to 14. Restoring the full input for the classifier trained on tuned masks rescued four photos, but five of the 36 previously correct views of this group then went wrong.</p></section>
+<section id="case"><small>Photograph review</small><h2 id="title">Compare the three inputs</h2>
+<div class="bar"><button id="prev">Previous</button><select id="pick" aria-label="Choose photo"></select><button id="next">Next</button><span id="position"></span><span class="tag" id="category"></span></div>
+<div class="photos" id="triptych"></div><p id="note"></p><p class="muted" id="scores"></p>
+<div class="scroll"><table><thead><tr><th>Classifier</th><th>Full photo</th><th>Old mask</th><th>Tuned mask</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<p class="muted">Each cell shows the winning breed and the two scores in Bargur / Hallikar order. Classifier scores are uncalibrated. All input comparisons for this photo use the same validation batch layout.</p>
+<h3>Which regions affect this prediction?</h3>
+<div class="bar"><label for="size">Occlusion window</label><select id="size"><option value="1">42 × 42 pixels</option><option value="0">28 × 28 pixels</option></select><span id="effect" class="smaller"></span></div>
+<div class="photos" id="references"></div>
+<p class="muted">The yellow square marks the tested region where hiding pixels reduced the Bargur versus Hallikar score margin the most. The other panels show the nearest training photo of each breed by DINOv2 feature similarity. Neither check proves which feature determines breed. The classifier uses learned weights.</p>
+</section>
+<section id="coverage"><small>Training coverage</small><h2>Dark views were uncommon in Hallikar training</h2>
+<p>Across the 21 photos, the median brightness inside the animal mask was 74 out of 255. The bars show the percentage of each breed’s training photos at or below that reference.</p>
+<div class="chart"><span>Hallikar</span><div class="track"><div style="width:3.9024%"></div></div><b>16 / 410</b><span>Bargur</span><div class="track"><div style="width:23.795%;background:#ad593d"></div></div><b>79 / 332</b></div>
+<p>Those 16 Hallikar photos came from four training groups. The 79 Bargur photos came from 31 groups. Lighting and shadows also affect brightness. For the 36 correct views of Hallikar 3, the median was 79. Brightening the masked subject corrected only three of the 21 errors.</p>
+<p>Five originals (234, 244, 246, 248 and 278) already show the animal largely from behind with much of its head outside the frame. Other views show a clearly visible head. Different regions mattered in different views.</p>
+<p class="muted">The source labels are preserved. The repeated views come from one linked group. A breed cannot be confirmed from appearance or model scores alone.</p></section>
+<section id="sensitivity"><small>Fixed classifier experiments</small><h2>What changed the decision?</h2>
+<p>The three new Bargur errors had different triggers. For <b>199</b>, changing masks flipped both classifiers. For <b>297</b>, changing classifiers flipped the label with either mask. For <b>214</b>, only the new classifier and new mask together produced the error.</p>
+<div class="scroll"><table><thead><tr><th>Input to tuned classifier</th><th>Correct among 21</th><th>Correct among 36 controls</th><th>All covered Hallikar</th><th>All Bargur</th></tr></thead><tbody id="checks"></tbody></table></div>
+<p class="muted">The controls are 36 correctly classified photos from the same group. The 78 covered Hallikar photos include the 21 and the 36. Four Hallikar photos lack masks. Edge checks move the boundary by approximately 1% of the image’s shorter side. Inputs were altered in memory only. These diagnostic checks use a subset of the validation set and cannot establish a better deployment setting.</p>
+<details><summary>How the checks were verified</summary><p>The three frozen DINOv2 Large with Registers classifiers reproduced the saved scores exactly using their original batch sizes. The diagnostic mixed combinations use the tuned run’s batch layout. All 21 source files and both saved masks were hash-checked and visually reviewed. All were selected by RF-DETR. Mask overlap is intersection over union between predictions without ground truth.</p>
+<p>Across 3,701 window tests the classifier received the same 224-pixel input with one square replaced by the neutral fill. Positions used a 14-pixel stride and at least 15% foreground in the square. The marker is a sensitivity check. Square boundaries can also influence predictions. The scores are separate from model training and evaluation.</p></details></section>
+<section id="all"><small>Case index</small><h2>All 21 photographs</h2>
+<div class="scroll compact" id="list"><table><thead><tr><th>Open photo</th><th>Experiment 21</th><th>Original B</th><th>Tuned B</th><th>Mask overlap</th><th>Replay result</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<nav><a href="findings.md">Findings</a><a href="cases.csv">All cases</a><a href="summary.json">Summary data</a><a href="matched.csv">Matched predictions</a><a href="patches.csv">Window tests</a><a href="neighbors.csv">Training matches</a><a href="../report.html">Approach B comparison</a></nav>
+<p class="muted">Validation only · 631 test photos remain reserved · No labels, data splits or model weights changed.</p>
+</main><script>
+'use strict';
+const D=__DATA__;
+const el=id=>document.getElementById(id),pct=x=>(x*100).toFixed(1)+'%',runs=['whole','old','tuned'],names=['Experiment 21','Original B','Tuned B'],html=(id,v)=>el(id).innerHTML=v,txt=(id,v)=>el(id).textContent=v;
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const colour=b=>'<span class="'+b[0]+'">'+safe(b)+'</span>';
+const matrix=fn=>runs.map((h,i)=>'<tr><td>'+names[i]+'</td>'+runs.map(x=>'<td class="'+(x===h?'focus':'')+'">'+fn(h,x)+'</td>').join('')+'</tr>').join('');
+html('cross',matrix((h,x)=>D.summary.crossed[h][x].Bargur+' / 21'));
+html('checks',Object.entries({tuned:'Tuned mask',whole:'Restore whole photo',context25:'Restore 25% background',wider:'Widen mask',narrower:'Narrow mask',grey_backdrop:'Change neutral fill to gray',brighter_animal:'Brighten animal (+40 RGB)',grey_animal:'Remove animal color'}).map(([id,label])=>{
+ const v=D.summary.tests[id];return '<tr><td>'+label+'</td><td>'+v.cases.Hallikar+'/21</td><td>'+v.same_group_correct.Hallikar+'/36</td><td>'+v.hallikar_covered.Hallikar+'/78</td><td>'+v.bargur.Bargur+'/71</td></tr>'}).join('').replaceAll('undefined/','0/'));
+html('pick',D.data.map(({row:r},i)=>'<option value="'+i+'">'+safe(r.photo)+'</option>').join(''));
+html('rows',D.data.map(({row:r},i)=>'<tr><td><button data-case="'+i+'">'+safe(r.photo)+'</button></td><td>'+colour(r.exp21)+'</td><td>'+colour(r.original_B)+'</td><td>'+colour(r.tuned_B)+' '+pct(r.tuned_Bargur)+'</td><td>'+pct(r.mask_iou)+'</td><td>'+safe(r.cause_test)+'</td></tr>').join(''));
+let cur=0;
+function photo(url,title,body){
+ return '<figure><div class="contain"><img src="'+url+'" alt="'+safe(title)+'"></div><figcaption><b>'+safe(title)+'</b><br>'+body+'</figcaption></figure>';
+}
+function zoom(){
+ let d=D.data[cur],t=d.regions[Number(el('size').value)];
+ const box='<span style="left:'+t.x/2.24+'%;top:'+t.y/2.24+'%;width:'+t.size/2.24+'%;height:'+t.size/2.24+'%"></span>';
+ txt('effect','After hiding the marked square, the prediction was '+t.result+'.');
+ html('references','<figure><div class="square"><img src="'+d.images[3]+'" alt="Location of the most sensitive square">'+box+'</div><figcaption>Strongest decrease in the Bargur versus Hallikar score margin for this window size</figcaption></figure>'+
+ ['Hallikar','Bargur'].map(b=>{
+  let z=d.ref[b];return photo(D.samples[z.example],'Training group '+z.group,'Cosine similarity '+Number(z.similarity).toFixed(3)+'<br>'+safe(z.example.split('/').pop()));
+ }).join(''));
+}
+function openCase(n){
+ cur=(n+D.data.length)%D.data.length;
+ let d=D.data[cur],r=d.row;
+ el('pick').value=String(cur);
+ txt('position',(cur+1)+' of '+D.data.length);txt('category',r.cause_test);
+ txt('title',r.photo+' · Hallikar 3');
+ txt('note',r.review);
+ txt('scores','Tuned classifier scores  ·  Bargur '+pct(r.tuned_Bargur)+'  /  Hallikar '+pct(r.tuned_Hallikar)+'  ·  Mask overlap '+pct(r.mask_iou)+'  ·  Eligible masks '+r.candidates);
+ html('triptych',['Full image · Experiment 21','Original mask · Original B','Fine-tuned mask · Tuned B'].map((s,j)=>photo(d.images[j],s,colour([r.exp21,r.original_B,r.tuned_B][j]))).join(''));
+ html('matrix',matrix((h,x)=>{let q=d.matrix[h][x];return colour(q.label)+' · '+pct(q.b)+' / '+pct(q.h)}));
+ zoom();
+}
+el('pick').onchange=()=>openCase(Number(el('pick').value));el('prev').onclick=()=>openCase(cur-1);el('next').onclick=()=>openCase(cur+1);
+el('size').onchange=zoom;el('rows').onclick=e=>{let n=e.target.dataset.case;if(n!==undefined){openCase(Number(n));el('case').scrollIntoView({block:'start'});}};
+el('size').value='1';openCase(4);
+</script></body></html>

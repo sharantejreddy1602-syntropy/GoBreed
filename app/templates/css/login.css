@@ -1,0 +1,233 @@
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main {
+    flex: 1;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.25rem 2.5rem;
+    background: var(--ivory);
+}
+
+/* Keep the cow and calf together, clear of the form and its welcome text. */
+.main::before, .quote-side::after {
+    background: url('images/meadow-calf.png') center top / cover no-repeat;
+    pointer-events: none;
+}
+
+.main::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: calc(50% - 5rem);
+    /* Preserve the full portrait, including the calf's muzzle above the footer. */
+    width: min(50% + 5rem, clamp(39rem, 100vh - 17.5rem, 47rem));
+    aspect-ratio: 2 / 1;
+    z-index: -1;
+    mask-image: linear-gradient(transparent, #000 25%),
+                linear-gradient(to left, transparent, #000 20%);
+    mask-composite: intersect;
+}
+
+.login-wrapper {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(3rem, 6vw, 5rem);
+    max-width: 1064px;
+    width: 100%;
+    animation: fadeUp 0.8s ease-out both;
+}
+
+.quote-side {
+    flex: 1;
+    padding-top: 1.25rem;
+}
+
+.quote-text {
+    margin-bottom: 1.2rem;
+}
+
+.quote-sub {
+    max-width: 400px;
+}
+
+.login-box {
+    flex: 0 0 406px;
+    align-self: center;
+    padding: 2rem 2.25rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgb(93 52 25 / 8%), 0 2px 8px rgb(93 52 25 / 3%);
+}
+
+.box-title {
+    font-size: 1.8rem;
+    margin-bottom: 0.4rem;
+}
+
+.box-subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 300;
+    margin-bottom: 1.4rem;
+}
+
+.form, .field {
+    display: flex;
+    flex-direction: column;
+}
+
+.form {
+    gap: 1rem;
+}
+
+.field {
+    gap: 0.45rem;
+    position: relative;
+}
+
+label, .toggle-pw {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--body-text);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid #a99486;
+    border-radius: 9px;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--ink);
+    background: var(--paper);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#password {
+    padding-right: 4.5rem;
+}
+
+input::placeholder {
+    color: var(--muted);
+    font-weight: 300;
+}
+
+input:focus {
+    border-color: var(--chestnut);
+    outline: 2px solid var(--clay);
+    outline-offset: 1px;
+}
+
+.toggle-pw {
+    background: transparent;
+    border: 0;
+    line-height: inherit;
+    color: var(--chestnut);
+    position: absolute;
+    right: 1rem;
+    bottom: 0.9rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.toggle-pw:hover {
+    text-decoration: underline;
+}
+
+.error-msg {
+    font-size: 0.83rem;
+    color: #b42318;
+    min-height: 1.2rem;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 0.95rem;
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--paper);
+    background: var(--clay);
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.login-btn:hover {
+    background: var(--chestnut);
+}
+
+@media (min-width: 901px) {
+    /* Reserve space below the welcome message for the cow and calf. */
+    .login-wrapper { min-height: 38rem; }
+}
+
+@media (min-width: 1089px) {
+    .main::before {
+        mask-image: linear-gradient(transparent, #000 25%),
+                    linear-gradient(to right, transparent, #000 19%, #000 80%, transparent);
+    }
+}
+
+@media (min-width: 901px) and (max-width: 990px) {
+    .quote-text { font-size: 5.5vw; }
+    .login-box { flex-basis: 370px; }
+}
+
+@media (max-width: 900px) {
+    .main::before { content: none; }
+    .quote-side { padding-top: 0; width: 100%; }
+    .quote-side::after {
+        content: '';
+        display: block;
+        aspect-ratio: 2 / 1;
+        margin: 1.25rem -2.5rem -3rem;
+        mask-image: linear-gradient(transparent, #000 22%, #000 82%, transparent),
+                    linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+        mask-composite: intersect;
+    }
+    .login-wrapper {
+        flex-direction: column;
+        gap: 1.8rem;
+        align-items: flex-start;
+        max-width: 480px;
+    }
+
+    .login-box {
+        position: relative;
+        flex: auto;
+        width: 100%;
+    }
+}
+
+@media (max-width: 560px) {
+    .quote-side::after {
+        mask-image: linear-gradient(transparent, #000 22%, #000 82%, transparent);
+    }
+}
+
+@media (max-width: 480px) {
+    .main { padding: 1.75rem 1.2rem; }
+    .quote-side::after { margin: 0.8rem -1.2rem -2.75rem; }
+    .login-box { padding: 2rem 1.25rem; }
+}
+
+@media (max-width: 360px) {
+    .login-box { padding-inline: 1rem; }
+    input { padding-inline: 0.65rem; }
+    input::placeholder { font-size: 0.85rem; }
+    #password { padding-right: 3.7rem; }
+    .toggle-pw { right: 0.65rem; }
+}

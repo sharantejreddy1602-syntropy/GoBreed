@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoBreed | Experiment 23.c and its background</title>
+<style>
+:root{--ink:#18382e;--dim:#50695e;--line:#d7dfd6;--light:#e9f1e9;--green:#0a6656;--rust:#943c22;--paper:#fcfbf7}
+*{box-sizing:border-box}body{margin:auto;padding:25px clamp(16px,4vw,66px) 65px;max-width:1200px;background:var(--paper);font:16px/1.52 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+header{border-top:6px solid var(--ink);padding-top:14px}small,.hint,figcaption{font-size:14px;color:var(--dim)}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.12;font-weight:400;letter-spacing:-.02em;margin:15px 0 10px}h1{font-size:clamp(34px,4.4vw,56px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:24px}
+.kicker{font-size:12px;letter-spacing:.15em;font-weight:700}p{margin:9px 0;max-width:90ch}
+a{color:var(--green);text-underline-offset:3px}nav,.bar{display:flex;align-items:center;gap:8px 19px;flex-wrap:wrap;margin:18px 0}
+section,footer{margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:22px}
+.stats>div{border-radius:10px;background:var(--ink);color:#fff;padding:15px 20px}
+.stats>div:nth-child(2){background:#873a23}.stats>div:nth-child(3){background:#375951}
+.stats strong{display:block;font:normal clamp(30px,3.5vw,46px)/1.25 Georgia,serif} .stats span{font-size:14px}
+.scroll{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px;background:white;margin:14px 0}
+table{border-collapse:collapse;white-space:nowrap;width:100%}
+td,th{text-align:right;padding:10px 14px;font-size:15px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}th{font-size:14px;font-weight:600;background:var(--light)}tr:last-child td{border:0}tbody tr:hover{background:#f4f7f4}
+.positive{color:var(--green);font-weight:650}.negative{color:var(--rust);font-weight:650}
+select,button{color:var(--ink);font:inherit;font-size:15px;background:white;padding:8px 11px;border:1px solid #a5b6aa;border-radius:6px;cursor:pointer;max-width:100%}button:hover{background:var(--light)}
+label{font-size:13px;font-weight:650;color:var(--dim);max-width:100%}label select{display:block;margin-top:4px}
+.views{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:16px 0 10px}
+figure{min-width:0;margin:0}figure b{display:block;font-size:14px;margin:3px 0 8px}figure img{border-radius:5px;width:100%;aspect-ratio:1;display:block}
+figcaption strong{font-size:16px;display:block;margin-top:6px}
+aside{border-left:4px solid var(--green);background:var(--light);padding:15px;margin:16px 0}
+summary{cursor:pointer;color:var(--green);font-weight:600}details{margin-top:15px}
+@media(max-width:800px){.views{grid-template-columns:repeat(3,1fr)}.stats>div{padding:12px}td,th{padding:8px 10px}}
+@media(max-width:600px){.views{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:1fr;gap:6px}.stats>div{display:flex;justify-content:space-between;align-items:center;gap:15px}.stats strong{font-size:27px}.stats span{text-align:right}.bar{gap:10px}select{width:100%}label{width:100%}}
+</style></head><body>
+<header><div class="kicker">GOBREED &nbsp; / &nbsp; EXPERIMENT 23.c &nbsp; / &nbsp; VALIDATION</div>
+<h1>How much does the background matter?</h1>
+<p>With the animal and classifier held fixed, replacing the background with one from a different breed reduced accuracy by <b>32.27 percentage points</b> compared with replacing it using the same breed. The comparison uses background regions from 20 training photographs.</p>
+<div class="stats"><div><strong>92.20%</strong><span>Same-breed background</span></div><div><strong>59.92%</strong><span>Other-breed background</span></div><div><strong>56.80%</strong><span>Four unfamiliar scenes</span></div></div>
+<nav><a href="#viewer">Compare photos</a><a href="#breeds">Breed results</a><a href="#checks">Controls</a><a href="analysis.md">Study notes</a><a href="predictions.csv">Scores</a></nav>
+</header>
+<h2>Five conditions on the same 599 photos</h2>
+__MAIN__
+<p class="hint">The final column counts changes in the predicted breed compared with the original photo. Every photo contributes equally within each condition. Each changed background gets a separate prediction. Macro F1 uses the pooled confusion matrix for that condition.</p>
+<p>All 605 original predictions matched the saved epoch 16 results, with 94.05% accuracy and 90.90% Macro F1. The comparison excludes two Gir and four Hallikar images without a usable mask. All six had correct original predictions.</p>
+<section id="viewer">
+<h2>Change the scene around one animal</h2>
+<p>The images below use the same selected animal in its original position. Choose a photo and try different backgrounds. All scores were computed on Blackwell.</p>
+<div class="bar"><label>Validation photo<select id="subject"></select></label><label>Other breed and training group<select id="foreign"></select></label><label>Unfamiliar scene<select id="unseen"></select></label></div>
+<div id="caption" aria-live="polite"></div>
+<div class="views" id="cards"></div>
+<p class="hint">Each tile shows the winning breed and its model score. Color indicates agreement with the photo label. For the background alone, the label refers to the original animal. Thumbnails show the framing before normalization.</p>
+<details><summary>How these examples were chosen</summary>
+<p>For each breed, we ordered photos by how often the prediction changed over the 16 cross-breed swaps, then selected photos near the 10th, 50th and 90th percentiles. These 15 examples illustrate a range of responses. The metrics above include all 599 matched photos.</p></details>
+</section><section id="breeds"><h2>Which breeds changed most?</h2>
+<p>Recall measures the share of each breed’s photos that the model identified correctly. For Tharparkar, 369 of 528 predictions on external scenes switched to or remained Ongole.</p>
+__BREEDS__
+<details><summary>Compare the source breeds of the backgrounds</summary>
+<p>Rows give the animal’s true breed. Columns give the breed associated with the training background. Each cell shows the percentage of predictions that matched the animal. The diagonal uses the same breed for both.</p>__GRID__</details>
+</section><section id="checks">
+<h2>How strong is the evidence?</h2>
+<aside>In 66 of 69 validation groups, accuracy fell on other-breed backgrounds compared with same-breed backgrounds. The remaining three groups tied. Leaving out any one group still gave a drop of 29.07 to 33.62 points.</aside>
+<p>Using larger scenes with cattle digitally removed reduced the gap to 23.31 points. Filled regions can retain outlines or shadows. The main comparison uses unfilled, visibly clear background regions.</p>
+__CONTROLS__
+<p>In 2,107 of the 3,841 wrong predictions on cross-breed backgrounds, the classifier named the background’s breed. That is 54.86%. If its errors were independent of the background’s breed, the balanced design would give 25% on average.</p>
+<h3>Unfamiliar scenes</h3>
+__SCENES__
+<p class="hint">These four scenes are external to the GoBreed split. The composites preserve the selected foreground, but seams, shadows, scale and lighting can look unnatural. These results measure sensitivity to changing context. Performance on photographs from genuinely new farms is still unknown.</p>
+</section><footer>
+<p>Frozen DINOv2 Large with Registers · 69 validation groups · 28,758 scored inputs · No training or test images used as evaluation targets</p>
+<nav><a href="analysis.md">Analysis and image credits</a><a href="paired_photos.csv">599 photos</a><a href="by_breed.csv">Breed scores</a><a href="groups.csv">Group scores</a><a href="verification.json">Verification</a><a href="summary.json">Full metrics</a></nav>
+</footer>
+<script type="application/json" id="previews">__DATA__</script>
+<script>
+'use strict';
+const model=JSON.parse(document.getElementById('previews').textContent), get=id=>document.getElementById(id);
+const photo=get('subject'), other=get('foreign'), unseen=get('unseen');
+const labels={'external_broxburn':'Dry field and fence','external_newyork':'Green pasture and barns','external_village':'Paddy field','external_alabama':'Farm buildings'};
+model.photos.forEach((v,i)=>photo.add(new Option(v.group+' · '+v.photo,i)));
+Object.keys(model.external).forEach(k=>unseen.add(new Option(labels[k],k)));
+function pick(){
+ const row=model.photos[+photo.value];other.replaceChildren();
+ Object.keys(model.donor_labels).forEach(k=>{if(model.donor_breed[k]!==row.breed)other.add(new Option(model.donor_labels[k],k))});
+ draw();
+}
+function draw(){
+ const r=model.photos[+photo.value];
+ get('caption').textContent='Labeled '+r.breed+' · Prediction changed in '+r.changes+' of 16 other-breed swaps.';
+ get('cards').replaceChildren();
+ [['Original','original'],['Animal alone','neutral'],['Background alone','patch'],['Other breed',other.value],['Unfamiliar',unseen.value]].forEach(([title,key])=>{
+ const v=r.views[key],fig=document.createElement('figure'),hd=document.createElement('b'),im=document.createElement('img'),cap=document.createElement('figcaption'),pr=document.createElement('strong');
+ hd.textContent=title;im.src=v.img;im.alt=title+' · '+r.photo;
+ pr.textContent=v.winner+' '+(100*v.top).toFixed(1)+'%';pr.className=v.winner===r.breed?'positive':'negative';
+ cap.append(pr);
+ if(v.winner!==r.breed)cap.append(document.createTextNode(r.breed+' '+(v.score*100).toFixed(1)+'%'));
+ fig.append(hd,im,cap);get('cards').appendChild(fig);
+ });
+}
+photo.onchange=pick;other.onchange=draw;unseen.onchange=draw;
+photo.value='13';unseen.value='external_newyork';pick();
+</script></body></html>

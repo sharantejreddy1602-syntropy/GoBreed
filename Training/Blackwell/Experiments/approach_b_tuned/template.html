@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoBreed | Approach B validation</title>
+<style>
+:root{--paper:#f6f6f0;--text:#172e2a;--green:#006953;--line:#d8e1d9;--coral:#9d3e26;--grey:#445f59}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.52 "Segoe UI",Arial,sans-serif}
+main{max-width:1130px;padding:30px min(4vw,48px) 60px;margin:auto} header{border-top:6px solid var(--green);padding:20px 0 4px}
+.tag,small{display:block;color:var(--grey);font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.14;margin:12px 0}h1{font-size:clamp(32px,5vw,54px)}h2{font-size:27px}
+p{margin:8px 0 15px;max-width:86ch}a{color:var(--green);text-underline-offset:3px}section{margin:19px 0;background:white;border:1px solid #dde3da;border-radius:12px;padding:clamp(14px,3vw,25px)}
+nav,.controls,footer{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}nav,footer{font-size:14px}nav a{text-decoration:none;font-weight:600}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--grey)}td:first-child,th:first-child{text-align:left}
+tr.best,td.diag{background:#e5f3ec;color:#005441;font-weight:650}.pos{color:var(--green);font-weight:600}.neg{color:var(--coral);font-weight:600}
+button,select,input{max-width:100%;font:inherit;font-size:14px;color:var(--text);background:white;border:1px solid #9bb0a9;padding:8px 10px;border-radius:6px}
+button,select{cursor:pointer}button:hover{background:#e5f3ec}label{font-size:14px}.controls{gap:9px;margin:12px 0}.note{color:var(--grey);font-size:14px;margin:12px 0 0}
+.triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}figure{margin:0}figcaption{font-size:14px;padding:7px 1px}
+.photo{display:grid;place-items:center;color:white;background:#233832;height:clamp(148px,21vw,255px);overflow:hidden;border-radius:8px}
+.photo img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;min-height:0}
+#plot{max-width:900px}#plot svg{width:100%;display:block}#pred{max-height:395px}#pred th{background:#f6f8f4;position:sticky;top:0}
+.bands{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:18px 0 4px}.bands div{padding:10px 0;border-top:2px solid #a3bcb1}.bands b{font-size:27px;color:var(--green)}.bands span{display:block;font-size:14px;color:var(--grey)}
+@media(max-width:650px){.triptych,.bands{grid-template-columns:1fr;gap:7px}.photo{height:215px}.bands div{padding:3px}.bands b{font-size:23px}}
+@media print{.controls,nav,#browse{display:none}section{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}th,td{padding:3px}}
+</style></head><body><main><header>
+<div class="tag">GoBreed &nbsp; / &nbsp; validation &nbsp; / &nbsp; seed 42</div>
+<h1>Approach B with fine-tuned masks</h1>
+<p id="lead"></p>
+<nav><a href="#summary">Results</a><a href="#breed">Breeds</a><a href="#masks">Mask examples</a><a href="#fit">Training</a><a href="#browse">Predictions</a></nav></header>
+<section id="summary"><small>605 photos &middot; 69 groups &middot; 5 breeds</small><h2>What changed after fine-tuning?</h2>
+<div class="scroll" id="results"></div><div class="bands" id="bands"></div><p class="note" id="uncertainty"></p></section>
+<section id="breed"><h2>Results by breed</h2><div class="controls"><label for="measure">Measure</label><select id="measure"><option value="correct">Correct photos</option><option value="f1">F1</option><option value="precision">Precision</option><option value="recall">Recall</option></select></div>
+<div class="scroll" id="scores"></div><p id="changes"></p>
+<h2>Confusion matrix</h2><div class="controls"><label for="model">Run</label><select id="model"></select></div><div class="scroll" id="matrix"></div>
+<p class="note">Rows show the labelled breed. Columns show the prediction. The green diagonal counts correct predictions. Missing masks count as errors.</p></section>
+<section id="masks"><h2>Where the masks differ</h2><div class="scroll" id="coverage"></div>
+<p class="note">The largest eligible mask wins. This rule can select a different animal in the same scene. Overlap measures agreement between two predictions. It cannot tell us which mask is correct.</p>
+<div class="controls"><select id="kind" aria-label="Example type"><option value="recovered">Newly covered</option><option value="miss">Still missing</option><option value="changed">Mask overlap below 50%</option></select>
+<button id="prev" aria-label="Previous example">Previous</button><span id="index"></span><button id="next">Next</button></div>
+<p id="caption"></p><div class="triptych" id="examples"></div></section>
+<section id="fit"><h2>Classifier training</h2><p id="training"></p><div id="plot"></div>
+<p class="note">Frozen DINOv2 Large with Registers, fresh linear head, batch 32 and cosine learning rate from 0.001 to 0.00001. Same initialization, unweighted loss and no augmentation. The only pipeline change was the RF-DETR Seg 2XL checkpoint. It used 250 photos from the classification training split. YOLO26x-seg remained the fallback at a 0.50 detection threshold.</p></section>
+<section id="browse"><h2>Photo-level comparison</h2>
+<div class="controls"><select id="breedfilter" aria-label="Breed"></select><select id="status" aria-label="Outcome">
+<option value="all">All validation photos</option><option value="newly_correct">Newly correct</option><option value="newly_wrong">Newly wrong</option>
+<option value="both_wrong">Both B runs wrong</option><option value="both_correct">Both B runs correct</option><option value="miss">Missing tuned mask</option></select>
+<input id="find" aria-label="Group or file" placeholder="Group or file"><span id="total"></span></div>
+<div class="scroll" id="pred"></div><p class="note">Outcomes compare the two Approach B runs. Each file links to the original validation photo in the local working split.</p></section>
+<footer><a href="comparison.md">Summary</a><a href="three_way_predictions.csv">Predictions CSV</a><a href="three_way_groups.csv">Group results</a><a href="three_way_breeds.csv">Breed scores</a><a href="audit.json">Audit</a><a href="verified.json">Checkpoint verification</a></footer>
+<p class="note">One seed, validation only. All 631 test images remain reserved.</p></main>
+<script>
+'use strict';
+const D=__PAYLOAD__;
+const A=D.a, M=A.metrics, keys=Object.keys(D.labels), H=id=>document.getElementById(id);
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pct=x=>(100*x).toFixed(2)+'%', signed=(v,n=0)=>(v>0?'+':'')+v.toFixed(n);
+const delta=(v,n=0,s='')=>'<span class="'+(v>0?'pos':v<0?'neg':'')+'">'+signed(v,n)+s+'</span>';
+function table(id,headers,rows,focus=-1){
+  H(id).innerHTML='<table><thead><tr>'+headers.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+
+  rows.map((row,i)=>'<tr'+(focus===i?' class="best"':'')+'>'+row.map((t,j)=>'<td'+(id==='matrix'&&i===j-1?' class="diag"':'')+'>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+const gain=M.tuned.correct-M.original.correct, diff=100*(M.tuned.macro_f1-M.original.macro_f1), R=A.subsets.recovered,C=A.subsets.covered_by_both;
+H('lead').textContent='The tuned pipeline classified '+gain+' more photos correctly than original Approach B. Experiment 21 still led by '+(M.baseline.correct-M.tuned.correct)+' correct predictions on the same photos.';
+table('results',['Run','Correct','Accuracy','Macro F1','No prediction'],keys.map(k=>[D.labels[k],M[k].correct+'/605',pct(M[k].accuracy),pct(M[k].macro_f1),605-M[k].classified]),2);
+H('bands').innerHTML=[[signed(diff,2)+' points','Macro F1 change vs. original B'],[R.tuned+' of '+R.n,'Correct on newly covered photos'],[signed(C.tuned-C.original),'Net correct on '+C.n+' photos covered by both']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+const bounds=A.bootstrap_95_pp.original.macro_f1;
+H('uncertainty').textContent=A.paired.newly_correct+' predictions became correct and '+A.paired.newly_wrong+' became incorrect. The 95% interval for the macro F1 change spans '+signed(bounds[0],2)+' to '+signed(bounds[1],2)+' points, including zero. This uses 5,000 paired resamples of whole animal groups within each breed.';
+function breeds(){
+  let q=H('measure').value,n=q==='correct';
+  table('scores',['Breed','Photos','Experiment 21','Original B','Tuned B','Change vs. original B'],D.breeds.map(b=>{
+    const v=keys.map(k=>M[k].breeds[b][q]);return [b,A.by_breed[b].n,...v.map(t=>n?t:pct(t)),n?delta(v[2]-v[1]):delta((v[2]-v[1])*100,2,' pts')];
+  }));
+}
+H('measure').onchange=breeds;breeds();
+H('changes').textContent='All four additional Hallikar errors came from the same group, Hallikar 3. Of 82 Hallikar photos, 21 were classified as Bargur, two as Gir and four had no mask.';
+H('model').innerHTML=keys.map(k=>'<option value="'+k+'">'+D.labels[k]+'</option>').join('');H('model').value='tuned';
+function matrix(){table('matrix',['Actual / predicted',...D.breeds,'No mask'],M[H('model').value].confusion_matrix.map((r,i)=>[D.breeds[i],...r]));}
+H('model').onchange=matrix;matrix();
+table('coverage',['Run','Split','RF-DETR','YOLO','Missed','Covered'],['original','tuned'].flatMap(k=>['train','val'].map(s=>{let v=A.masks[k][s];return [D.labels[k],s==='val'?'Validation':'Training',v.rf,v.yolo,v.miss,pct((v.rf+v.yolo)/(v.rf+v.yolo+v.miss))];})));
+const label=s=>s==='abstain'?'No prediction':s, file=r=>r.relative_path.split('/').pop();
+const sample=D.rows.filter(r=>Object.hasOwn(D.examples,r.sha256));let at=0;
+function show(step){
+  let group=sample.filter(r=>H('kind').value===(r.tuned==='abstain'?'miss':r.original==='abstain'?'recovered':'changed'));
+  at=step?(at+step+group.length)%group.length:0;let r=group[at];
+  H('index').textContent=(at+1)+' of '+group.length;
+  H('caption').textContent=r.split_group+' / '+file(r)+'  ·  Labelled '+r.breed+(r.mask_agreement?'  ·  Mask overlap '+pct(Number(r.mask_agreement)):'');
+  H('examples').innerHTML=D.examples[r.sha256].map((u,j)=>'<figure><div class="photo">'+(u?'<img src="'+u+'" alt="'+esc(D.labels[keys[j]]+' / '+file(r))+'">':'No mask')+'</div><figcaption>'+['Full photo','Original B','Tuned B'][j]+' &middot; <strong>'+esc(label(r[keys[j]]))+'</strong></figcaption></figure>').join('');
+}
+H('prev').onclick=()=>show(-1);H('next').onclick=()=>show(1);H('kind').onchange=()=>show(0);show(0);
+H('training').textContent='The best checkpoint came from epoch '+A.best_epoch+'. Early stopping ended training at epoch '+A.epochs+' after seven epochs without an improvement in validation macro F1. Reloading the saved classifier reproduced the selected predictions.';
+function plot(){
+  const x=i=>50+(i-1)*655/(D.history.length-1),y=v=>211-180*v;
+  let s='<svg viewBox="0 0 730 246" role="img" aria-label="Validation macro F1 and accuracy by epoch">';
+  for(const v of [0,.25,.5,.75,1])s+='<path d="M50 '+y(v)+'h655" stroke="#dde4df"/><text x="42" y="'+(y(v)+4)+'" text-anchor="end" font-size="12">'+(v*100)+'%</text>';
+  for(let i=1;i<=A.epochs;i+=2)s+='<text x="'+x(i)+'" y="231" text-anchor="middle" font-size="12">'+i+'</text>';
+  s+='<path d="M'+x(A.best_epoch)+' 31v180" stroke="#69716c" stroke-dasharray="4 4"/>';
+  for(let i of [1,2]){
+    const color=i===1?'#006953':'#a9502d';
+    s+='<text x="'+(55+(i-1)*135)+'" y="17" fill="'+color+'" font-size="13" font-weight="600">'+(i===1?'Macro F1':'Accuracy')+'</text><polyline fill="none" stroke="'+color+'" stroke-width="2.5" points="'+D.history.map(t=>x(t[0])+','+y(t[i])).join(' ')+'"/>';
+    for(let t of D.history)s+='<circle cx="'+x(t[0])+'" cy="'+y(t[i])+'" fill="'+color+'" r="'+(t[0]===A.best_epoch?'4.7':'2.2')+'"><title>Epoch '+t[0]+' · '+pct(t[i])+'</title></circle>';
+  }
+  H('plot').innerHTML=s+'<text x="'+x(A.best_epoch)+'" y="17" text-anchor="middle" font-size="13">Best epoch '+A.best_epoch+'</text></svg>';
+}plot();
+H('breedfilter').innerHTML='<option value="">All breeds</option>'+D.breeds.map(b=>'<option>'+b+'</option>').join('');
+function filter(){
+  const name=H('breedfilter').value,st=H('status').value,q=H('find').value.toLowerCase().trim();
+  const rows=D.rows.filter(r=>(!name||name===r.breed)&&(st==='all'||r.outcome===st||(st==='miss'&&r.tuned==='abstain'))&&(r.relative_path+' '+r.split_group).toLowerCase().includes(q));
+  H('total').textContent=rows.length+' photos';
+  table('pred',['Group','Photo','Label','Exp 21','Original B','Tuned B'],rows.map(r=>[esc(r.split_group),'<a href="../../../../Working%20Split/'+r.relative_path.split('/').map(encodeURIComponent).join('/')+'">'+esc(file(r))+'</a>',r.breed,...keys.map(k=>'<span class="'+(r[k]===r.breed?'pos':'neg')+'">'+esc(label(r[k]))+'</span>')]));
+}
+H('breedfilter').onchange=H('status').onchange=H('find').oninput=filter;filter();
+</script></body></html>

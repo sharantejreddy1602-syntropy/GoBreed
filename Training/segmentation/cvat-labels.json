@@ -1,0 +1,66 @@
+[
+  {
+    "name": "whole_body",
+    "color": "#007966",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "animal_id",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "UNASSIGNED",
+        "values": [
+          "UNASSIGNED"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "face",
+    "color": "#923EC2",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "animal_id",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "UNASSIGNED",
+        "values": [
+          "UNASSIGNED"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "horn",
+    "color": "#BE5607",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "animal_id",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "UNASSIGNED",
+        "values": [
+          "UNASSIGNED"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ear",
+    "color": "#1859C1",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "animal_id",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "UNASSIGNED",
+        "values": [
+          "UNASSIGNED"
+        ]
+      }
+    ]
+  }
+]

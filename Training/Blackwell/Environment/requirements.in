@@ -1,0 +1,11 @@
+# GoBreed Experiment 21 | CPython 3.14, x86-64 Linux, CUDA 13.0
+torch @ https://download-r2.pytorch.org/whl/cu130/torch-2.14.1%2Bcu130-cp314-cp314-manylinux_2_28_x86_64.whl#sha256=5206fa83163aa71dc0186637b2aa2ec3fb7114892039fdde3c91bf570bd23ba8
+torchvision @ https://download-r2.pytorch.org/whl/cu130/torchvision-0.29.1%2Bcu130-cp314-cp314-manylinux_2_28_x86_64.whl#sha256=a5bdad667005c14e442ddf7933c048e021834afaf48e64b920caeb6bd1cd7d15
+numpy==2.5.3
+Pillow==12.3.0
+transformers==5.27.1
+huggingface-hub
+safetensors
+scikit-learn
+matplotlib
+tensorboard

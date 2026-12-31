@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.pt binary
+*.png binary
+*.webp binary
+# Keep the exact bytes checked by the experiment and manifest verifiers.
+*.csv -text whitespace=cr-at-eol
+Training/Blackwell/Experiments/** -text
+Training/working/*.py -text

@@ -1,0 +1,121 @@
+{
+  "experiment": 21,
+  "name": "Full-photo baseline",
+  "seed": 42,
+  "model": {
+    "repository": "facebook/dinov2-with-registers-large",
+    "revision": "e4c89a4e05589de9b3e188688a303d0f3c04d0f3",
+    "weights_sha256": "edccedab2c4e164e80833096de89a32a6e8d7365870499a066a61dbc8894b42b",
+    "encoder_frozen": true,
+    "encoder_mode": "eval",
+    "encoder_dtype": "bfloat16",
+    "readout": "CLS",
+    "head": "Linear(1024, 5)",
+    "head_dtype": "float32",
+    "trainable_parameters": 5125,
+    "dropout": 0
+  },
+  "data": {
+    "manifest_sha256": "072797d652573ac5f0bbc37e920285eac7b9508f320102cc27e961f2c9469d6f",
+    "pipeline_sha256": "048c5aeb0108eea8ff5db512628675e875db52f995a3cbc3cde52ba8f3b3f927",
+    "classes": [
+      "Bargur",
+      "Gir",
+      "Hallikar",
+      "Ongole",
+      "Tharparkar"
+    ],
+    "train_images": 2957,
+    "val_images": 634,
+    "training_split": "train",
+    "selection_split": "val",
+    "test_access": false,
+    "size": [
+      224,
+      224
+    ],
+    "geometry": "full frame, bicubic fit, centered padding",
+    "normalize": "existing GoBreed loader, once",
+    "orientation": "existing reviewed corrections",
+    "augmentation": false,
+    "segmentation": false
+  },
+  "loader": {
+    "batch_size": 32,
+    "workers": 2,
+    "shuffle_train": true,
+    "shuffle_val": false,
+    "drop_last": false,
+    "accumulation_steps": 1,
+    "updates_per_epoch": 93,
+    "sampling": "one pass without replacement"
+  },
+  "loss": {
+    "name": "CrossEntropyLoss",
+    "class_weights": null,
+    "label_smoothing": 0,
+    "reduction": "mean"
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.01,
+    "bias_weight_decay": 0,
+    "gradient_clipping": null,
+    "lr": 0.001
+  },
+  "schedule": {
+    "name": "CosineAnnealingLR",
+    "warmup_epochs": 0,
+    "T_max": 29,
+    "eta_min_ratio": 0.01,
+    "step": "after each completed epoch except the final epoch",
+    "max_epochs": 30,
+    "eta_min": 1e-05
+  },
+  "early_stopping": {
+    "metric": "validation_macro_f1",
+    "mode": "max",
+    "patience_epochs": 7,
+    "min_epochs": 10,
+    "min_delta": 0
+  },
+  "checkpoint": {
+    "metric": "validation_macro_f1",
+    "labels": "all five breeds",
+    "zero_division": 0,
+    "unit": "image",
+    "validate_every_epochs": 1,
+    "tie_break": [
+      "lower validation cross-entropy",
+      "earlier epoch"
+    ],
+    "restore_best": true,
+    "save": [
+      "best",
+      "last"
+    ]
+  },
+  "learning_rate_selection": {
+    "rates": [
+      0.0001,
+      0.0005,
+      0.001
+    ],
+    "epochs_per_rate": 10,
+    "mean_val_macro_f1_epochs": [
+      8,
+      9,
+      10
+    ],
+    "tie_break": [
+      "lower mean validation cross-entropy over the same epochs",
+      "smaller starting rate"
+    ],
+    "fresh_head_each_trial": true
+  }
+}

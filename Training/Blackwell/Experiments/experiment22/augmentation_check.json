@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "scope": "Parameter and rectangle simulation only",
+  "training_photos": 2928,
+  "hypothetical_epochs": 30,
+  "draws": 87840,
+  "shape_count": 41,
+  "photos_224x168": 2727,
+  "expected_no_op": 0.1176,
+  "expected_any": 0.8824,
+  "observed_selection_rates": {
+    "horizontal_flip": 0.498896,
+    "rotation": 0.25115,
+    "brightness": 0.300376,
+    "contrast": 0.298087,
+    "zoom_out": 0.201901,
+    "translation": 0.197757
+  },
+  "counts_by_number_selected": {
+    "0": 10358,
+    "1": 27705,
+    "2": 29267,
+    "3": 15435,
+    "4": 4398,
+    "5": 639,
+    "6": 38
+  },
+  "out_of_frame_rectangles": 0,
+  "worst_case_scale_relative_to_base": 0.828943,
+  "repeated_first_epoch_matches": true,
+  "no_draw_for_validation_or_test": true,
+  "baseline_settings_match": true,
+  "optimizer_updates": 0,
+  "policy_sha256": "07d071ed90c390e7680c0d68299c76a8c893662530834ad54f834249913ba261",
+  "sampler_sha256": "497e0ef1542deaa1c79d47daf425860f4e4ec77436a7837415fd4bfff89e9957"
+}

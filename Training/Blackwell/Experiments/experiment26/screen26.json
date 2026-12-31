@@ -1,0 +1,33 @@
+{
+  "experiment": 26,
+  "stage": "backbone LR screen",
+  "seed": 42,
+  "reference": "experiment24a-s42-20261230T072518Z",
+  "rates": [
+    0.000003,
+    0.00001,
+    0.00003
+  ],
+  "head_rate": 0.001,
+  "epochs_per_rate": 10,
+  "mean_val_macro_f1_epochs": [
+    8,
+    9,
+    10
+  ],
+  "tie_break": [
+    "lower mean validation cross-entropy on epochs 8-10",
+    "smaller initial backbone rate"
+  ],
+  "fresh_head_each_trial": true,
+  "fresh_backbone_each_trial": true,
+  "validation": "605 images including 6 missing masks scored as errors. Cross-entropy on 599 predictions.",
+  "schedule": "first ten epochs of the 30-epoch cosine schedule, final rate 1% of each initial rate",
+  "benchmark": {
+    "backbone_lr": 0.00001,
+    "warmup_steps": 6,
+    "measured_steps": 30,
+    "batch_size": 32
+  },
+  "test_images_used": 0
+}

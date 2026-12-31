@@ -1,0 +1,80 @@
+# Keep the local photo libraries, exports, backups and project notes out of Git.
+# Only the paths below belong to the source distribution.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/requirements.txt
+!/run_gobreed.py
+!/gobreed_auth.py
+!/tests/
+/tests/*
+!/tests/*.py
+
+# Web application
+!/app/
+/app/*
+!/app/templates/
+!/Backend/
+/Backend/*
+!/Backend/requirements.lock.txt
+!/Backend/app/
+/Backend/app/*
+!/Backend/app/app.py
+!/Backend/app/best.pt
+
+# Research source and reproducibility metadata. Never stage run directories.
+!/Training/
+/Training/*
+!/Training/README.md
+!/Training/detector.ipynb
+!/Training/working/
+/Training/working/*
+!/Training/working/*.py
+!/Training/working/orientation.csv
+!/Training/segmentation/
+/Training/segmentation/*
+!/Training/segmentation/cvat-labels.json
+!/Training/Blackwell/
+/Training/Blackwell/*
+!/Training/Blackwell/gb-python
+!/Training/Blackwell/Environment/
+/Training/Blackwell/Environment/*
+!/Training/Blackwell/Environment/requirements.in
+!/Training/Blackwell/Environment/requirements.lock
+!/Training/Blackwell/Experiments/
+/Training/Blackwell/Experiments/**
+!/Training/Blackwell/Experiments/*/
+!/Training/Blackwell/Experiments/*/*.py
+!/Training/Blackwell/Experiments/*/*.json
+!/Training/Blackwell/Experiments/*/*.html
+/Training/Blackwell/Experiments/experiment25/crop_examples.html
+!/Training/Blackwell/Experiments/segmentation50/review-sample.csv
+!/Training/Blackwell/Experiments/rfseg250/folds.csv
+
+# Split metadata only. Photos and any later exports remain local.
+!/Working Split/
+/Working Split/*
+!/Working Split/manifest.csv
+!/Working Split/breed_counts.csv
+!/Working Split/groups.csv
+!/Working Split/excluded.csv
+!/Working Split/GoBreed_classification_images.csv
+!/Dataset Split/
+/Dataset Split/*
+!/Dataset Split/manifest.csv
+!/Dataset Split/groups.csv
+
+# Local environments, accounts and secrets
+.venv/
+__pycache__/
+*.py[cod]
+.env*
+*.sqlite*
+*.db
+*.pem
+*.key
+*.log
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

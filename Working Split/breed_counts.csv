@@ -1,0 +1,7 @@
+﻿breed,train_photos,train_groups,train_animal_ids,val_photos,val_groups,val_animal_ids,test_photos,test_groups,test_animal_ids,total_photos,total_groups,total_animal_ids
+Bargur,332,78,79,71,16,17,71,17,17,474,111,113
+Gir,1447,70,70,281,15,15,312,15,15,2040,100,100
+Hallikar,410,37,40,82,8,9,94,8,8,586,53,57
+Ongole,183,24,35,39,18,25,39,7,8,261,49,68
+Tharparkar,556,56,65,132,12,12,115,12,15,803,80,92
+Total,2928,265,289,605,69,78,631,59,63,4164,393,430

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Use only GoBreed's tools and cache locations for this child process.
+set -eu
+umask 077
+project="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+export VIRTUAL_ENV="$project/.venv"
+unset PYTHONHOME PYTHONPATH PYTHONUSERBASE PYTHONSTARTUP PIP_PREFIX PIP_TARGET PIP_USER
+export PATH="$VIRTUAL_ENV/bin:$PATH"
+export PYTHONNOUSERSITE=1 PIP_REQUIRE_VIRTUALENV=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+export TMPDIR="$project/.tmp" XDG_CACHE_HOME="$project/.cache"
+export PIP_CACHE_DIR="$XDG_CACHE_HOME/pip" TORCH_HOME="$XDG_CACHE_HOME/torch"
+export HF_HOME="$XDG_CACHE_HOME/huggingface" HF_HUB_CACHE="$XDG_CACHE_HOME/huggingface/hub"
+export HF_TOKEN_PATH="$HF_HOME/token" HF_HUB_DISABLE_TELEMETRY=1
+export MPLCONFIGDIR="$XDG_CACHE_HOME/matplotlib" MPLBACKEND=Agg
+export TORCHINDUCTOR_CACHE_DIR="$XDG_CACHE_HOME/inductor" TRITON_CACHE_DIR="$XDG_CACHE_HOME/triton"
+export CUDA_CACHE_PATH="$XDG_CACHE_HOME/cuda"
+exec "$VIRTUAL_ENV/bin/python" "$@"

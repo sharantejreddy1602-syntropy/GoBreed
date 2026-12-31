@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoBreed | 17 new Gir errors in Experiment 25</title>
+<style>
+:root{--ink:#183b32;--quiet:#52645c;--line:#cdd6ce;--paper:#fbfaf6;--rust:#933d20;--green:#0c6152;--light:#e7f1e9}
+*{box-sizing:border-box}body{margin:auto;max-width:1130px;padding:24px clamp(15px,4.5vw,60px) 60px;background:var(--paper);font:16px/1.54 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+header{border-top:6px solid var(--ink);padding-top:14px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.12;letter-spacing:-.02em;margin:20px 0 10px}
+h1{font-size:clamp(30px,5vw,49px)}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:23px}
+p{margin:8px 0;max-width:88ch}.small,small{font-size:14px;color:var(--quiet)}
+section{margin-top:29px;padding-top:7px;border-top:1px solid var(--line)}
+a{color:var(--green);text-underline-offset:3px}nav, .toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0}
+button,select{border:1px solid var(--line);color:var(--ink);background:white;font:inherit;border-radius:6px;padding:7px 12px;max-width:100%;cursor:pointer}
+button:hover{background:var(--light)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #c95929;outline-offset:3px}
+#prev,#next{font-weight:600}
+select{min-width:0}#count{margin-left:auto;color:var(--quiet)}.active{background:var(--light)}
+.scroll{max-width:100%;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+table{border-collapse:collapse;white-space:nowrap;font-size:15px;line-height:1.4;width:100%}th,td{text-align:right;padding:9px 15px;border-bottom:1px solid #e0e6e0}
+th{font-weight:600;font-size:14px;color:var(--quiet);background:#edf2ed}tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left}
+figcaption{font-size:14px;font-weight:650;margin:5px 0}
+figure{margin:0;min-width:0}img{width:100%;display:block;border-radius:6px;object-fit:contain;background:#efece4}
+.views{display:grid;grid-template-columns:4fr 3fr 3fr;gap:16px;align-items:end;margin:13px 0}
+.views img{aspect-ratio:1}.views figure:first-child img{aspect-ratio:4/3}
+aside{margin:14px 0;background:var(--light);padding:13px 17px;border-left:4px solid var(--green)}
+.good{color:var(--green);font-weight:650}.bad{color:var(--rust);font-weight:650}
+.idx{padding:2px 0;background:none;color:var(--green);border:none;text-decoration:underline;text-underline-offset:3px}
+details{margin:14px 0}summary{cursor:pointer;font-weight:650}.check{padding:15px 0;border-top:1px solid var(--line)}
+@media(max-width:660px){.views{grid-template-columns:1fr 1fr;gap:10px}.views figure:first-child{grid-column:1/-1}.views figure:first-child img{max-height:285px}.toolbar{gap:6px}#picker{order:-1;flex-basis:100%}td,th{padding:8px;font-size:14px}#count{font-size:14px}}
+</style></head>
+<body>
+<header><div class="kicker">GoBreed &nbsp; / &nbsp; Experiment 25 &nbsp; / &nbsp; Validation review</div>
+<h1>Why did 17 Gir photos switch to Ongole?</h1>
+<p>In every case, Ongole was already the runner-up in 24.a. With the Experiment 25 classifier fixed, returning to the uncropped mask restored <b>13 of 17</b> Gir predictions. The other four stayed Ongole.</p>
+<nav><a href="#case">Inspect a photo</a><a href="#controls">Compare classifiers</a><a href="#index">All 17 cases</a><a href="notes.md">Findings</a><a href="cases.csv">Scores in CSV</a></nav></header>
+<section id="case"><h2>Compare the same animal</h2>
+<div class="toolbar"><button id="prev" type="button">Previous</button><select id="picker" aria-label="Validation photo"></select><button id="next" type="button">Next</button><span id="count"></span></div>
+<div class="views">
+<figure><figcaption>Source photograph</figcaption><a id="open" target="_blank" rel="noopener"><img id="src" alt="Source photograph"></a></figure>
+<figure><figcaption>Full mask in 24.a</figcaption><img id="full" alt="Selected mask in the full frame"></figure>
+<figure><figcaption>10% crop in 25</figcaption><img id="crop" alt="Same mask after cropping and fitting"></figure>
+</div>
+<div aria-live="polite"><p id="meta" class="small"></p><aside><strong id="finding"></strong><p id="observation"></p></aside></div>
+<div class="scroll"><table><thead><tr><th>Classifier and view</th><th>Gir score</th><th>Ongole score</th><th>Winner</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="small">The first and last rows reproduce the original runs. The middle rows vary one condition at a time. Scores are model outputs across five breeds. Only two are shown here. The source link opens the local original. The previews show the model framing before normalization.</p>
+</section>
+<section id="controls"><h2>What changed the decision?</h2>
+<p>The image encoder was frozen. We used both saved classifiers on both versions of the same mask. These counts describe the selected errors. They do not measure accuracy on a representative sample.</p>
+<div class="scroll"><table><thead><tr><th>Predictions of Gir</th><th>Full mask</th><th>10% crop</th></tr></thead>
+<tbody><tr><td>24.a classifier</td><td>17 / 17</td><td>10 / 17</td></tr><tr><td>25 classifier</td><td>13 / 17</td><td>0 / 17</td></tr></tbody></table></div>
+<p>From the 24.a starting point, six photos switched with the crop alone but stayed Gir with just the classifier change. Three showed the reverse pattern, one switched with either change, and seven required both changes.</p>
+<h3>Was centering enough?</h3>
+<p>For 11 of 17, the 25 classifier still chose Gir in the full view and in both centered views at the original scale. It chose Ongole in the resized crop. The evidence points to the change in scale or resampling for those cases. It cannot isolate the exact feature the network used.</p>
+<details><summary>How the two centering checks work</summary>
+<p>One centers the selected animal in an original-size neutral frame before the usual resize. The other translates the already resized animal by whole pixels in the 224-pixel input. Neither deliberately changes the animal’s size. Every source pixel inside the original selected mask survived the crop step, before the standard model resize.</p></details>
+<h3>Different views of Gir 3</h3>
+<p>Of the 14 new errors in this 69-photo group, nine were at the trough and four were facing away. Only GIB 3066 showed a clear front view. These visual categories are descriptive and reflect repeated photos of one bull.</p>
+<div class="scroll"><table><thead><tr><th>View</th><th>Photos</th><th>24.a correct</th><th>25 correct</th><th>New errors</th></tr></thead><tbody>
+<tr><td>At the trough</td><td>28</td><td>26</td><td>17</td><td>9</td></tr>
+<tr><td>Facing away</td><td>12</td><td>12</td><td>8</td><td>4</td></tr>
+<tr><td>Front or profile</td><td>29</td><td>28</td><td>27</td><td>1</td></tr></tbody></table></div>
+<p>Two Gir 8 masks selected an adult partially hidden by a calf. The Gir 57 mask mostly shows hindquarters and legs. These three views became 2.24–2.56 times larger in the crop. In all three cases, both classifiers lost the Gir prediction after cropping.</p>
+</section>
+<section id="index"><h2>All 17 new errors</h2><p>Choose a file to inspect it above. Scale compares the crop fit with the uncropped fit before pixel rounding.</p>
+<div class="scroll"><table><thead><tr><th>Photo</th><th>Group</th><th>Scale</th><th>24.a on crop</th><th>25 on full mask</th><th>25 on crop</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer class="small check">All three archived prediction sets matched exactly on 599 masked validation images. No training, label changes or test images were used.
+<nav><a href="summary.json">Verification</a><a href="gir3_views.csv">69 Gir 3 views</a><a href="replay.json">All replay scores</a><a href="../experiment25-s42-20261230T101840Z/report.html">Experiment 25 results</a></nav></footer>
+<script id="cases" type="application/json">__CASES__</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), cases=JSON.parse(el('cases').textContent);
+const views=[['24.a · full mask','24a_full'],['24.a · 10% crop','24a_crop'],['25 · full mask','25_full'],['25 · center before resize','25_center'],['25 · center after resize','25_shift'],['25 · 10% crop','25_crop']];
+const fmt=p=>(p*100).toFixed(1)+'%', cls=v=>v==='Gir'?'good':'bad';
+let index=0;
+function cell(row,value,style=''){const c=row.insertCell(); c.textContent=value; c.className=style;return c}
+function show(i){
+ index=(i+cases.length)%cases.length;
+ const d=cases[index];el('picker').selectedIndex=index;
+ el('count').textContent=(index+1)+' of '+cases.length;
+ el('open').href=d.path;
+ ['src','full','crop'].forEach((key,n)=>{el(key).src=d.frames[n]});
+ el('meta').textContent=[d.split_group,d.name,d.visual_view,'Scale '+d.scale_vs_full.toFixed(2)+'×',d.mask_pixels.toLocaleString('en-US')+' mask pixels retained'].join('  ·  ');
+ el('observation').textContent=d.notes;el('finding').textContent=d.finding;
+ el('scores').replaceChildren();
+ views.forEach(([label,k])=>{const r=el('scores').insertRow();cell(r,label);cell(r,fmt(d[k+'_Gir']));cell(r,fmt(d[k+'_Ongole']));cell(r,d[k],cls(d[k]))});
+ Array.from(el('rows').rows).forEach((r,j)=>r.className=j===index?'active':'');
+}
+cases.forEach((d,i)=>{
+ el('picker').add(new Option(d.split_group+'  ·  '+d.name,i));
+ const r=el('rows').insertRow(),button=document.createElement('button');
+ button.className='idx';button.textContent=d.name;button.type='button';
+ button.onclick=()=>{show(i);el('case').scrollIntoView();el('picker').focus({preventScroll:true})};
+ r.insertCell().appendChild(button);cell(r,d.split_group);cell(r,d.scale_vs_full.toFixed(2)+'×');
+ ['24a_crop','25_full','25_crop'].forEach(k=>cell(r,d[k],cls(d[k])));
+});
+el('prev').onclick=()=>show(index-1);el('next').onclick=()=>show(index+1);
+el('picker').onchange=()=>show(el('picker').selectedIndex);
+show(cases.findIndex(d=>d.name.includes('(3066)')));
+</script></body></html>

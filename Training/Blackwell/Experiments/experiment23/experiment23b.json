@@ -1,0 +1,255 @@
+{
+  "experiment": "23.b",
+  "name": "Training only | full inverse frequency",
+  "seed": 42,
+  "model": {
+    "repository": "facebook/dinov2-with-registers-large",
+    "revision": "e4c89a4e05589de9b3e188688a303d0f3c04d0f3",
+    "weights_sha256": "edccedab2c4e164e80833096de89a32a6e8d7365870499a066a61dbc8894b42b",
+    "encoder_frozen": true,
+    "encoder_mode": "eval",
+    "encoder_dtype": "bfloat16",
+    "readout": "CLS",
+    "head": "Linear(1024, 5)",
+    "head_dtype": "float32",
+    "trainable_parameters": 5125,
+    "dropout": 0
+  },
+  "data": {
+    "manifest_sha256": "42bfb3ae501a3005ccf3e7eed219ef57ccb037008f7b40b01490ac6f3f42d4f4",
+    "pipeline_sha256": "4988845c898e0616b8ca2f1abc54e92155845e16dada21940bf0dba0204548b0",
+    "classes": [
+      "Bargur",
+      "Gir",
+      "Hallikar",
+      "Ongole",
+      "Tharparkar"
+    ],
+    "train_images": 2928,
+    "val_images": 605,
+    "training_split": "train",
+    "selection_split": "val",
+    "test_access": false,
+    "size": [
+      224,
+      224
+    ],
+    "geometry": "full frame, bicubic fit, centered padding",
+    "normalize": "existing GoBreed loader, once",
+    "orientation": "existing reviewed corrections",
+    "augmentation": true,
+    "segmentation": false
+  },
+  "loader": {
+    "batch_size": 32,
+    "workers": 2,
+    "shuffle_train": true,
+    "shuffle_val": false,
+    "drop_last": false,
+    "accumulation_steps": 1,
+    "updates_per_epoch": 92,
+    "sampling": "one pass without replacement"
+  },
+  "loss": {
+    "name": "CrossEntropyLoss",
+    "class_weights": [
+      1.763855421686747,
+      0.40469937802349687,
+      1.4282926829268292,
+      3.2,
+      1.0532374100719424
+    ],
+    "label_smoothing": 0,
+    "reduction": "mean"
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.01,
+    "bias_weight_decay": 0,
+    "gradient_clipping": null,
+    "lr": 0.001
+  },
+  "schedule": {
+    "name": "CosineAnnealingLR",
+    "warmup_epochs": 0,
+    "T_max": 29,
+    "eta_min_ratio": 0.01,
+    "step": "after each completed epoch except the final epoch",
+    "max_epochs": 30,
+    "eta_min": 1e-05
+  },
+  "early_stopping": {
+    "metric": "validation_macro_f1",
+    "mode": "max",
+    "patience_epochs": 7,
+    "min_epochs": 10,
+    "min_delta": 0
+  },
+  "checkpoint": {
+    "metric": "validation_macro_f1",
+    "labels": "all five breeds",
+    "zero_division": 0,
+    "unit": "image",
+    "validate_every_epochs": 1,
+    "tie_break": [
+      "lower validation cross-entropy",
+      "earlier epoch"
+    ],
+    "restore_best": true,
+    "save": [
+      "best",
+      "last"
+    ]
+  },
+  "learning_rate_selection": {
+    "rates": [
+      0.0001,
+      0.0005,
+      0.001
+    ],
+    "epochs_per_rate": 10,
+    "mean_val_macro_f1_epochs": [
+      8,
+      9,
+      10
+    ],
+    "tie_break": [
+      "lower mean validation cross-entropy over the same epochs",
+      "smaller starting rate"
+    ],
+    "fresh_head_each_trial": true
+  },
+  "baseline": {
+    "experiment": 21,
+    "run": "experiment21-s42-20261226T170024Z",
+    "settings_sha256": "0853957f6c5a34c0d97c7e3f7ccc03fc5159244ac483194d50374e2438141117",
+    "processed_index_sha256": "6392b558505e083cbf2df855c6b7b6325cd69258b516985d6bde8659a702142a",
+    "use_trained_state": false,
+    "learning_rate_selection": "Carry over the original choice. No new trials."
+  },
+  "augmentation": {
+    "scope": "train",
+    "on_the_fly": true,
+    "views_per_image_per_epoch": 1,
+    "applies_to": "all five breeds with identical probabilities",
+    "independent_draws": true,
+    "parameter_distribution": "uniform conditional on selection",
+    "reference_sampler": "augmentation_parameters.py",
+    "seed_recipe": "Random(int.from_bytes(sha256(ASCII(GoBreed|22|{seed}|{epoch}|{source_sha256})), big))",
+    "epoch_numbering": "one-based",
+    "no_op": "Use the exact Experiment 21 output when nothing is selected.",
+    "transforms": {
+      "horizontal_flip": {
+        "p": 0.5,
+        "direction": "left-right"
+      },
+      "rotation": {
+        "p": 0.25,
+        "degrees": [
+          -5.0,
+          5.0
+        ],
+        "positive": "counterclockwise"
+      },
+      "brightness": {
+        "p": 0.3,
+        "factor": [
+          0.95,
+          1.05
+        ]
+      },
+      "contrast": {
+        "p": 0.3,
+        "factor": [
+          0.95,
+          1.05
+        ]
+      },
+      "zoom_out": {
+        "p": 0.2,
+        "factor": [
+          0.94,
+          0.98
+        ],
+        "basis": "full-frame fit after rotation and translation allowance"
+      },
+      "translation": {
+        "p": 0.2,
+        "axis_pixels": [
+          -5,
+          5
+        ],
+        "integer": true,
+        "exclude_zero_pair": true,
+        "axes": "x right, y down"
+      }
+    },
+    "order": [
+      "correct EXIF and reviewed orientation",
+      "convert to RGB",
+      "brightness",
+      "contrast",
+      "horizontal flip",
+      "centered rotation, fit, zoom out and translation",
+      "neutral padding",
+      "normalize once"
+    ],
+    "color": {
+      "units": "float RGB [0,1]",
+      "luma_weights": [
+        0.299,
+        0.587,
+        0.114
+      ],
+      "rule": "Y = brightness * RGB. m = mean luminance of Y across photo pixels. Output = clamp(m + contrast * (Y - m), 0, 1).",
+      "modify_padding": false,
+      "clip_between_color_operations": false
+    },
+    "geometry": {
+      "side_px": 224,
+      "base": "Use the rounded unpadded dimensions from the Experiment 21 fit.",
+      "preserve_aspect_ratio": true,
+      "crop": false,
+      "transform_center": "photo center",
+      "rotation_fit": "Fit the rotated rectangle within the canvas after allowing for the shift. Multiply by the zoom-out factor.",
+      "reference": "fit_frame in augmentation_parameters.py",
+      "interpolation": "bicubic",
+      "one_spatial_resample": true,
+      "fill_rgb": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "fill_normalized": [
+        0,
+        0,
+        0
+      ],
+      "translation_after_scaling": true
+    },
+    "validation": "unchanged Experiment 21 preprocessing",
+    "test": "held out, no augmentation or model evaluation",
+    "feature_cache": false,
+    "write_augmented_images": false
+  },
+  "weighting": {
+    "method": "full inverse frequency",
+    "power": 1.0,
+    "training_counts": [
+      332,
+      1447,
+      410,
+      183,
+      556
+    ],
+    "source": "train",
+    "formula": "(N/(K*n_i))^power",
+    "validation": "unweighted",
+    "matched_run": "experiment22-s42-20261227T053056Z"
+  }
+}

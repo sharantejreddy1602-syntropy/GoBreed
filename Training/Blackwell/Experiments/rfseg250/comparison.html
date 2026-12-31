@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoBreed | RF-DETR cattle masks</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173734;background:#f3f5ef;font:15px/1.48 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#123d36;color:#fff;padding:16px 4%;display:flex;align-items:center;gap:20px}header b{font-size:23px;letter-spacing:-1px}header span{color:#b9e2d3}header small{margin-left:auto}
+main{margin:auto;padding:26px 4%;max-width:1560px}h1,h2,h3,p,figure{margin:0}h1{font:500 clamp(26px,3.4vw,44px)/1.2 Georgia,serif;letter-spacing:-.02em}
+p{color:#4c6560;margin:6px 0 15px}h2{font-size:21px;margin:22px 0 4px;letter-spacing:-.03em}
+.box,figure{border:1px solid #d6e0d8;border-radius:12px;background:white;overflow:hidden}.pair{display:grid;grid-template-columns:1fr 1.1fr;gap:14px}.box{padding:13px 18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;padding:5px 0;border-bottom:1px solid #ebefeb}td:first-child,th:first-child{text-align:left}td:last-child{font-weight:700;color:#086652}
+tr:last-child td{border:0}small,.label{letter-spacing:.07em;text-transform:uppercase;font-weight:700;font-size:11px}
+svg{display:block;width:100%;font:13px "Segoe UI",sans-serif}svg text{fill:#52675e}
+.bar,figcaption,.links{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bar{margin:10px 0}figcaption{padding:11px 14px;justify-content:space-between;font-size:14px}
+figcaption span{font-size:12px;font-weight:600;color:#536860}canvas{display:block;width:100%;background:#132c2b;object-fit:contain;aspect-ratio:4/3;height:auto}
+button,select{font:inherit;font-size:14px;color:#153a31;border:1px solid #bbcdc3;background:#fff;border-radius:6px;padding:7px 10px;cursor:pointer}button:hover{background:#e1f5e5}button:disabled{opacity:.4}#next{background:#0e6551;color:white}
+#prev{margin-left:auto}#pos{font-weight:bold}input{accent-color:#0c755a}#note{font-size:14px;max-width:106ch;margin-top:11px}a{color:#0d6854;font-weight:600;text-underline-offset:3px}
+.links{margin:16px 0;gap:18px;font-size:14px}.fine{font-size:13px;color:#526a61;max-width:120ch}
+@media(max-width:850px){.pair,.cards{grid-template-columns:1fr}header small{display:none}main{padding:15px}#prev{margin-left:0}.box{padding:12px}}
+</style></head><body>
+<header><b>GoBreed</b><span>RF-DETR Seg 2XL</span><small>Internal validation &nbsp; / &nbsp; 29 Dec 2026</small></header>
+<main><h1>Fine-tuning found seven more cattle</h1>
+<p>At the same threshold, missed animals fell from 22 to 15. The model also produced three unmatched masks. All 50 validation photos come from the training pool.</p>
+<div class="pair"><section class="box"><div class="label">Original photo resolution</div>
+<table><thead><tr><th>Metric</th><th>Pretrained</th><th>Epoch 6</th></tr></thead><tbody>
+<tr><td>Mask AP 50–95</td><td>82.62%</td><td>88.02%</td></tr>
+<tr><td>Matched animals</td><td>115 / 137</td><td>122 / 137</td></tr>
+<tr><td>Precision</td><td>100.00%</td><td>97.60%</td></tr>
+<tr><td>Recall</td><td>83.94%</td><td>89.05%</td></tr>
+<tr><td>F1</td><td>91.27%</td><td>93.13%</td></tr>
+<tr><td>All animals found¹</td><td>29 / 44</td><td>32 / 44</td></tr>
+</tbody></table><div class="fine">¹ Photos with at least two labeled animals.</div></section>
+<section class="box"><div class="label">Checkpoint selection &nbsp; / &nbsp; 768 × 768</div>
+<svg viewBox="0 0 530 187" id="chart" role="img" aria-label="Validation mask AP peaked in epoch six at 87.92 percent"></svg>
+<div class="fine">Epoch 6 scored 87.92% at the training resolution. Six more epochs brought no improvement. The final comparison uses masks resized to the source photos.</div></section></div>
+<h2>Inspect the masks</h2>
+<div class="bar"><select id="mode" aria-label="Case type"><option value="all">All photos</option><option value="gain">More matches</option><option value="miss">Still missed</option><option value="false">Extra detections</option><option value="multi">Multiple cattle</option></select>
+<select id="jump" aria-label="Choose photo"></select>
+<label>Opacity <input type="range" id="strength" min="0" max="90" value="36"></label>
+<button id="prev">← Back</button><span id="pos"></span><button id="next">Next →</button></div>
+<div class="cards">
+<figure><figcaption><b>Reviewed labels</b><span id="s0"></span></figcaption><canvas id="c0"></canvas></figure>
+<figure><figcaption><b>Pretrained</b><span id="s1"></span></figcaption><canvas id="c1"></canvas></figure>
+<figure><figcaption><b>Fine-tuned</b><span id="s2"></span></figcaption><canvas id="c2"></canvas></figure>
+</div><p id="note"></p>
+<div class="fine">Colors link predicted animals to the reviewed masks within each photo. Red indicates an unmatched prediction. Move opacity to zero for the original. The match counts use confidence ≥ 0.50 and mask IoU ≥ 0.50. Mask AP averages precision over ten IoU thresholds from 0.50 to 0.95, using the complete confidence ranking up to 100 predictions.</div>
+<div class="links"><a href="native_comparison.csv">Photo results</a><a href="epochs.csv">Training history</a><a href="folds.csv">Group assignments</a><a href="native.json">Original-size scores</a><a href="audit.json">Verification</a><a href="../../Checkpoints/rfseg250-s42-20261229/best.safetensors">Model weights</a></div>
+<p class="fine">Both models used the same 50 photos and 137 AI-reviewed instance labels. Of those, 29 carry cautions. The original detector contributed to the draft annotations. Treat this as an internal comparison. No human-labeled external test set or breed classification results are involved.</p>
+</main>
+<script>
+const d=__PAYLOAD__;
+const $=id=>document.getElementById(id), palette=[[255,203,46],[47,245,218],[243,134,252],[101,179,255],[165,242,76],[244,151,71],[195,174,255],[110,245,150]];
+const X=i=>50+i*38,Y=x=>152-(x*100-82)*17;
+let chart='';
+for(let n of [82,84,86,88])chart+='<text x="5" y="'+(Y(n/100)+4)+'">'+n+'%</text><path stroke="#e0e9e4" d="M45 '+Y(n/100)+'H515"/>';
+chart+='<polyline fill="none" stroke="#11765e" stroke-width="3" points="'+[d.pre,...d.epoch].map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>';
+[d.pre,...d.epoch].forEach((v,i)=>{let selected=i===d.best;
+ chart+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(selected?6:3.7)+'" fill="'+(selected?'#b44c13':'#11765e')+'"><title>'+(i?'Epoch '+i:'Pretrained')+' · '+(v*100).toFixed(2)+'%</title></circle><text text-anchor="middle" x="'+X(i)+'" y="176">'+(i||'Base')+'</text>';
+ if(selected)chart+='<text x="'+X(i)+'" y="'+(Y(v)-14)+'" text-anchor="middle" font-weight="700">Best · 87.92%</text>'
+});$('chart').innerHTML=chart;
+const observations={22:'The fine-tuned model matches all seven labeled animals in the market scene.',79:'The tuned model outlines the brown animal twice. Red shows the duplicate.',109:'The cropped animal behind the person at left now has a matching mask.',119:'The tuned model finds one more animal in the background. Three remain unmatched.',155:'The adult is recovered. The calf still lacks a separate detection at this threshold.',158:'The tuned model merges the calf and adult. A match for the adult alone cannot capture this error.',177:'The extra mask at the left edge does not match a separate labeled animal.',190:'A small outline behind the trough covers too little of the labeled animal to qualify.',194:'Four separate cattle now match the labels, including the partial animal at the right edge.',223:'The tuned model recovers a single animal near its handler.',234:'Both models separate the two calves from the adult.'};
+let photos=[],at=0,current=null,token=0;
+function render(){
+ const r=photos[at],img=current;if(!img)return;
+ let a=Number($('strength').value)/100;
+ r.sets.forEach((ms,j)=>{
+ const cv=$('c'+j),ctx=cv.getContext('2d');cv.width=r.w;cv.height=r.h;ctx.drawImage(img,0,0);
+ if(!a)return;
+ const data=ctx.getImageData(0,0,r.w,r.h),pixels=data.data;
+ for(const obj of ms){
+ const color=obj.k<0?[255,53,65]:palette[obj.k];
+ const b=new Uint8Array(r.w*r.h);
+ for(let k=0;k<obj.r.length;k+=2)b.fill(1,obj.r[k],obj.r[k+1]);
+ let stride=Math.max(1,Math.round(Math.max(r.w,r.h)/640));
+ for(let k=0;k<obj.r.length;k+=2)for(let p=obj.r[k];p<obj.r[k+1];p++){
+ const alpha=!b[p-stride]||!b[p+stride]||!b[p-r.w*stride]||!b[p+r.w*stride]?1:a;
+ for(let c=0;c<3;c++)pixels[4*p+c]=pixels[4*p+c]*(1-alpha)+alpha*color[c]
+ }}
+ ctx.putImageData(data,0,0);
+ })
+}
+function show(){
+ let r=photos[at],seq=++token;current=null;
+ $('jump').selectedIndex=at;$('prev').disabled=at===0;$('next').disabled=at===photos.length-1;
+ $('pos').textContent=(at+1)+' / '+photos.length;
+ $('s0').textContent=r.sets[0].length+' labeled · '+r.flags+' flagged';
+ for(let j of [0,1])$('s'+(j+1)).textContent=r.hit[j]+' matched · '+r.extra[j]+' extra';
+ $('note').textContent=observations[r.i]||('The tuned model matched '+r.hit[1]+' of '+r.sets[0].length+' labeled animals in this photo.');
+ const img=new Image();img.onload=()=>{if(seq===token){current=img;render()}};img.src='data:image/jpeg;base64,'+r.im
+}
+function refresh(){
+ let v=$('mode').value;
+ photos=d.frames.filter(r=>v==='all'||v==='gain'&&r.hit[1]>r.hit[0]||v==='miss'&&r.hit[1]<r.sets[0].length||v==='false'&&r.extra[1]>0||v==='multi'&&r.sets[0].length>1);
+ $('jump').replaceChildren();photos.forEach(r=>$('jump').add(new Option(String(r.i).padStart(3,'0')+' · '+r.g,r.i)));
+ at=v==='all'?photos.findIndex(r=>r.i===22):0;show()
+}
+$('mode').onchange=refresh;$('jump').onchange=()=>{at=$('jump').selectedIndex;show()};
+$('prev').onclick=()=>{if(at>0){at--;show()}};$('next').onclick=()=>{if(at+1<photos.length){at++;show()}};
+$('strength').oninput=render;refresh()
+</script></body></html>

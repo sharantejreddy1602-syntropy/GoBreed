@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoBreed | Multi-cattle training photos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4ee;color:#163b34;font:15px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}nav{background:#123932;color:#ebfff8}
+nav div,main{max-width:1310px;margin:auto;padding:0 28px}nav div{display:flex;align-items:center;gap:22px;padding-top:16px;padding-bottom:16px}nav b{letter-spacing:-.04em;font-size:22px}nav span{color:#bbdfcf;font-size:14px}nav small{margin-left:auto;color:#ffd686}
+h1,h2,p{margin:0}h1{font:500 clamp(28px,3vw,40px)/1.15 Georgia,serif;letter-spacing:-.03em;margin:22px 0 7px}h2{font-size:22px;line-height:1.2;letter-spacing:-.02em;margin:7px 0 10px}
+p{color:#536864}small,.label{font-weight:700;text-transform:uppercase;letter-spacing:.11em;font-size:11px}
+a{color:#10675d;font-weight:600;text-underline-offset:3px}
+.bar,.choices,.leg,.links{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.bar{margin:20px 0 12px}label{font-weight:600;font-size:13px}button,select{background:white;color:#163b34;font:inherit;border:1px solid #c5d2cb;border-radius:7px;cursor:pointer;padding:8px 11px}select{margin-left:4px}
+button:hover,button.on{background:#e0f7ed;border-color:#2c8067}button:disabled{opacity:.45;cursor:default}
+#prev{margin-left:auto}#next{background:#146855;color:white;border-color:#146855}
+#position{font-weight:700;text-align:center;min-width:68px}article{background:white;border-radius:13px;border:1px solid #d5dfd6;display:grid;grid-template-columns:minmax(0,1fr) 312px;overflow:hidden}
+#scene{background:#102422;display:flex;align-items:center;justify-content:center;min-height:320px}
+#box{position:relative;max-width:100%;line-height:0}#photo{display:block;width:100%;height:auto}#layer{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+aside{padding:22px}.label{color:#61796e}aside p,.foot{font-size:13px}#legend{margin:16px 0 12px;display:grid;gap:6px}.leg{justify-content:space-between}.leg button{display:flex;align-items:center;gap:9px;width:80%;text-align:left;font-size:14px;padding:8px}
+.leg a{font-size:12px}.leg em{margin-left:auto;font-size:12px;color:#48625b;font-style:normal}.dot{width:14px;height:14px;border-radius:4px;border:1px solid #25393244}
+.choices{margin:12px 0;gap:5px}.choices button{flex:1;padding:7px 5px;font-size:13px}
+#strength{accent-color:#146855;width:100%;margin:8px 0 14px}
+.links{margin:16px 0 10px;gap:16px;font-size:14px}.foot{margin-bottom:28px;max-width:112ch}
+#filename{display:block;margin:14px 0;overflow-wrap:anywhere;font-size:13px}
+@media(max-width:880px){article{grid-template-columns:1fr}#scene{min-height:180px}main,nav div{padding-left:13px;padding-right:13px}aside{padding:16px}#prev{margin-left:0}nav span{display:none}}
+</style></head><body>
+<nav><div><b>GoBreed</b><span>Instance segmentation &nbsp; / &nbsp; Training photos only</span><small>Draft masks</small></div></nav>
+<main>
+<h1>Multiple cattle in one photo</h1>
+<p>200 additional photos across 105 groups &nbsp; · &nbsp; 503 individual masks &nbsp; · &nbsp; 40 photos from each breed folder</p>
+<div class="bar">
+<label>Source breed<select id="breed"><option value="">All five</option></select></label>
+<label>Group<select id="group"><option value="">All groups</option></select></label>
+<label>Masks<select id="num"><option value="">All</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Photo<select id="jump"></select></label>
+<button id="prev" aria-label="Previous photo">← Previous</button><span id="position" aria-live="polite"></span><button id="next" aria-label="Next photo">Next →</button>
+</div>
+<article><div id="scene"><div id="box"><img id="photo" alt=""><canvas id="layer" aria-label="Select an animal to isolate its mask"></canvas></div></div>
+<aside><div class="label" id="title"></div><h2 id="subtitle"></h2>
+<p id="model"></p>
+<div class="choices"><button id="all">All masks</button><button id="none">Original</button></div>
+<div id="legend"></div>
+<label for="strength">Mask opacity</label><input id="strength" type="range" min="0" max="90" value="39">
+<p>Click an animal or its color to isolate its mask. Choose it again to show all. A mask number identifies one animal in this photo only.</p>
+<a id="filename" target="_blank" rel="noopener">Open original</a>
+<p id="warning">The breed folder describes the source photo. Background cattle have no assigned breed.</p></aside></article>
+<div class="links"><a href="photos.csv">Photo list</a><a href="masks.csv">Mask list</a><a href="annotations/instances.json">COCO annotations</a><a href="audit.json">Verification</a><a href="README.md">Method</a></div>
+<p class="foot">The colors show automatic predictions selected after visual screening. Edges and distant or partly hidden animals may need review. All instances share one class, cattle. The pilot photos stay in their original folder. The arrow keys move between photos.</p>
+</main>
+<script>
+const records=__RECORDS__;
+const $=id=>document.getElementById(id);
+const colors=[[255,209,63],[43,224,201],[247,117,223],[92,161,255],[255,116,70]];
+const key=n=>String(n).padStart(3,'0');
+let subset=[],at=0,focusId=-1,bitmaps=[];
+function menu(dom,vals,first){
+  dom.replaceChildren();
+  if(first)dom.add(new Option(first,''));
+  for(const v of vals)dom.add(new Option(v,v));
+}
+function groupOptions(){
+ let b=$('breed').value;
+ menu($('group'),[...new Set(records.filter(x=>!b||x.b===b).map(x=>x.g))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})),'All groups');
+}
+function refresh(){
+ const b=$('breed').value,g=$('group').value,n=$('num').value;
+ subset=records.filter(x=>(!b||x.b===b)&&(!g||x.g===g)&&(!n||x.a.length===Number(n)));
+ menu($('jump'),subset.map(x=>key(x.i)));at=0;show()
+}
+function unpack(a,w,h){
+ const bits=new Uint8Array(w*h);let pos=0,v=0;
+ for(const count of a.c){
+  if(v)for(let p=pos;p<pos+count;p++)bits[(p%h)*w+Math.floor(p/h)]=1;
+  pos+=count;v=1-v
+ }
+ if(pos!==w*h)throw Error('Mask size');
+ return bits;
+}
+function draw(){
+ let r=subset[at];if(!r)return;
+ const ctx=$('layer').getContext('2d'),im=ctx.createImageData(r.w,r.h),pixels=im.data;
+ const strength=Math.round(Number($('strength').value)*2.55);
+ bitmaps.forEach((m,k)=>{
+  $('c'+k).classList.toggle('on',focusId===k);
+  if(focusId!==-1&&focusId!==k)return;
+  const [red,green,blue]=colors[k];
+  for(let p=0;p<m.length;p++)if(m[p]){
+   const j=4*p;
+   const edge=!m[p-1]||!m[p+1]||!m[p-r.w]||!m[p+r.w]||!m[p-2]||!m[p+2]||!m[p-2*r.w]||!m[p+2*r.w];
+   pixels[j]=red;pixels[j+1]=green;pixels[j+2]=blue;pixels[j+3]=edge?252:strength
+  }
+ });
+ ctx.putImageData(im,0,0);
+ $('all').classList.toggle('on',focusId===-1);
+ $('none').classList.toggle('on',focusId===-2)
+}
+function choose(k){focusId=focusId===k?-1:k;draw()}
+function show(){
+ const r=subset[at];
+ $('prev').disabled=at===0;$('next').disabled=at>=subset.length-1;
+ $('position').textContent=r?(at+1)+' / '+subset.length:'No matches';
+ $('legend').replaceChildren();$('box').style.display=r?'block':'none';
+ $('title').textContent=r?'Photo '+key(r.i)+'  /  '+r.a.length+' masks':'No matching photos';
+ $('subtitle').textContent=r?r.g:'Change a filter';
+ $('model').textContent=r?(r.m==='rf'?'RF-DETR Seg 2XL':'YOLO26x-seg')+' · '+r.w+' × '+r.h+' px':'';
+ $('filename').style.display=r?'block':'none';if(!r)return;
+ $('jump').value=key(r.i);focusId=-1;
+ const p=$('photo');p.src=r.f;p.alt='Photo '+key(r.i)+' from '+r.g;
+ $('filename').href=r.f;$('filename').textContent='Open '+r.f.split('/')[1]+' ↗';
+ $('box').style.width='min(100%, '+(r.w/r.h*63)+'vh)';
+ $('layer').width=r.w;$('layer').height=r.h;
+ bitmaps=r.a.map(a=>unpack(a,r.w,r.h));
+ r.a.forEach((a,k)=>{
+  const div=document.createElement('div');div.className='leg';
+  const btn=document.createElement('button');btn.id='c'+k;btn.onclick=()=>choose(k);
+  btn.innerHTML='<span class="dot" style="background:rgb('+colors[k].join(',')+')"></span>Cattle '+(k+1)+'<em>'+(a.area*100/r.w/r.h).toFixed(1)+'% area</em>';
+  const link=document.createElement('a');link.href=a.f;link.textContent='PNG';link.target='_blank';link.rel='noopener';
+  div.append(btn,link);$('legend').append(div)
+ });draw()
+}
+$('layer').onclick=e=>{
+ const box=e.currentTarget.getBoundingClientRect(),r=subset[at];
+ const p=Math.floor((e.clientY-box.top)*r.h/box.height)*r.w+Math.floor((e.clientX-box.left)*r.w/box.width);
+ const i=bitmaps.findIndex(m=>m[p]);if(i===-1){focusId=-1;draw()}else choose(i)
+};
+$('all').onclick=()=>{focusId=-1;draw()};$('none').onclick=()=>{focusId=-2;draw()};
+$('strength').oninput=draw;
+$('prev').onclick=()=>{if(at>0){at--;show()}};
+$('next').onclick=()=>{if(at<subset.length-1){at++;show()}};
+$('jump').onchange=e=>{at=e.target.selectedIndex;show()};
+$('breed').onchange=()=>{groupOptions();refresh()};
+$('group').onchange=refresh;$('num').onchange=refresh;
+document.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()
+});
+menu($('breed'),[...new Set(records.map(x=>x.b))],'All five');groupOptions();refresh();
+</script></body></html>

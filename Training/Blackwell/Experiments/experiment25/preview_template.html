@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoBreed | 10% crop inspection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f1;color:#112e2b;font:16px/1.52 'Segoe UI',Arial,sans-serif}main{max-width:1080px;margin:auto;padding:32px clamp(12px,4vw,46px)}
+header{border-top:5px solid #145746;padding-top:16px}small{font-size:12px;font-weight:700;color:#226555;letter-spacing:.09em;text-transform:uppercase}
+h1{font:normal clamp(30px,4.6vw,46px)/1.15 Georgia,serif;margin:12px 0}p{max-width:85ch;margin:10px 0}
+section{background:#fff;border:1px solid #d7e2dc;border-radius:12px;padding:clamp(12px,2vw,24px);margin-top:22px}
+nav,.views{display:flex;gap:12px;align-items:center;flex-wrap:wrap}button,select{font:inherit;font-size:14px;max-width:100%;border:1px solid #97b3a8;background:white;color:#164739;border-radius:6px;padding:9px 11px;cursor:pointer}
+select{min-width:0;width:min(405px,100%);text-overflow:ellipsis}button:hover{background:#eaf3ec}figure{flex:1;min-width:0;margin:0;align-self:flex-start}
+.views{margin:20px 0 14px;align-items:flex-start}.square{background:#7c7468;aspect-ratio:1;width:100%;position:relative;overflow:hidden;border-radius:7px;display:grid;place-items:center}.original{background:#263c3a}.square img{max-width:100%;height:100%;width:100%;object-fit:contain}
+#box{position:absolute;outline:2px solid #f8e576;box-shadow:0 0 0 3px #143932;z-index:1}figcaption{margin:9px 0;font-weight:600}figcaption span{display:block;font-weight:400;font-size:14px;color:#506660}.strip{margin-top:12px;padding:12px 16px;background:#edf3ed;border-left:3px solid #226555}.note{font-size:14px;color:#506660}
+@media(max-width:660px){.views{display:grid;grid-template-columns:1fr 1fr}.views figure:first-child{grid-column:1/-1}.views figure:first-child .square{max-width:285px;margin:auto}section{padding:12px}select{width:100%;order:-1}}
+</style></head><body><main>
+<header><small>GoBreed · Experiment 25 · Training samples</small><h1>What changes with a 10% margin?</h1>
+<p>The yellow rectangle shows the crop. A neutral border fills any part outside the original frame. Both model inputs use the same 224 × 224 canvas.</p></header>
+<section><nav><button id="prev">Previous</button><select id="select" aria-label="Training photograph"></select><button id="next">Next</button><span id="pos"></span></nav>
+<div class="views">
+<figure><div class="square original"><img id="src" alt="Source image with crop highlighted"><div id="box"></div></div><figcaption>Source photo<span id="size"></span></figcaption></figure>
+<figure><div class="square"><img id="full" alt="Selected animal without the background in the full frame"></div><figcaption>24.a · Masked full frame<span>224 × 224 input</span></figcaption></figure>
+<figure><div class="square"><img id="cropped" alt="Selected animal cropped around the mask with a 10 percent margin on each side"></div><figcaption>25 · Masked crop<span id="dim"></span></figcaption></figure>
+</div>
+<div class="strip" id="ratio" aria-live="polite"></div><p id="margin" class="note"></p></section>
+<p class="note">Previews use the selected RF-DETR or YOLO mask and the actual crop code, before random training transformations or normalization. They show three representative scale changes per breed and the Hallikar 394 example. This is a geometry check. Cropping can enlarge the animal, but it cannot recover details already outside the photo or missing from the mask.</p>
+</main><script>
+const photos=__PANELS__;
+const el=id=>document.getElementById(id);
+let i=0;
+photos.forEach((p,j)=>el('select').add(new Option(p.name,j)));
+function show(k){
+ i=(k+photos.length)%photos.length;let p=photos[i],g=p.g;
+ el('select').value=String(i);
+ el('pos').textContent=(i+1)+' of '+photos.length;
+ for(let key of ['src','full','cropped'])el(key).src=p[key];
+ const [w,h]=p.orig,side=Math.max(w,h);
+ const x=(side-w)/2+g.left-g.margin_x,y=(side-h)/2+g.top-g.margin_y;
+ for(let [k,v] of Object.entries({left:x,top:y,width:g.width,height:g.height}))el('box').style[k]=(v*100/side)+'%';
+ el('size').textContent=w+' × '+h+' pixels';
+ el('dim').textContent=g.width+' × '+g.height+' crop → 224 × 224';
+ el('ratio').textContent='Animal width at model input · approximately '+Math.round(224*(g.right-g.left)/side)+' pixels before and '+Math.round(224*(g.right-g.left)/Math.max(g.width,g.height))+' pixels after ('+g.scale_vs_full.toFixed(2)+'×).';
+ el('margin').textContent='Margin on each side · '+g.margin_x+' px left and right, '+g.margin_y+' px above and below. '+(g.needs_padding?'Part of this margin falls outside the original frame.':'This crop fits inside the photograph.');
+}
+el('prev').onclick=()=>show(i-1);el('next').onclick=()=>show(i+1);
+el('select').onchange=()=>show(Number(el('select').value));show(photos.findIndex(p=>p.name.includes('Hallik (394).jpg')));
+</script></body></html>

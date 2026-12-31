@@ -1,0 +1,173 @@
+/* Shared by Learn More and Sign In. Type follows the landing page. */
+:root {
+    --ink: #39241c;
+    --body-text: #473931;
+    --muted: #6f5b50;
+    --line: #e7dacf;
+    --ivory: #f9f4eb;
+    --oat: #f2e6d6;
+    --chestnut: #88452c;
+    --clay: #aa4e28;
+    --copper: #c0622f;
+    --espresso: #32211a;
+    --paper: #fff;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--ink);
+    background: #fffdfa;
+    line-height: 1.65;
+}
+
+::selection {
+    background: #f1cfb4;
+    color: var(--ink);
+}
+
+:focus-visible {
+    outline: 2px solid var(--chestnut);
+    outline-offset: 4px;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+.header {
+    padding: 1rem 2.5rem;
+    background: #fffdfa;
+    border-bottom: 1px solid var(--line);
+}
+
+.logo {
+    font-size: 2.1rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.logo:hover {
+    color: var(--clay);
+}
+
+.hero-eyebrow, .quote-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--chestnut);
+}
+
+.hero-eyebrow::before, .quote-eyebrow::before {
+    content: "";
+    width: 2.5rem;
+    height: 2px;
+    background: var(--copper);
+}
+
+.hero-title, .quote-text {
+    font-size: 3.6rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0;
+}
+
+.hero-title span, .quote-text span {
+    color: var(--clay);
+}
+
+.about-block p, .quote-sub {
+    color: var(--body-text);
+    font-size: 1.1rem;
+    font-weight: 300;
+    line-height: 1.65;
+}
+
+h2, h3 {
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.footer {
+    padding: 1.8rem 2.5rem;
+    background: var(--espresso);
+}
+
+.footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    text-align: center;
+}
+
+.footer-socials, .card-links {
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+.footer-social-link, .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--body-text);
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.footer-social-link svg, .social-link svg {
+    width: 17px;
+    height: 17px;
+}
+
+.footer-social-link {
+    color: var(--ivory);
+    border-color: #785747;
+}
+
+.footer-social-link:hover {
+    background: var(--chestnut);
+    border-color: #e9b28a;
+    color: var(--paper);
+}
+
+.copyright {
+    font-size: 0.82rem;
+    font-weight: 300;
+    color: #eadacc;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .header, .footer { padding: 0.85rem 1.5rem; }
+    .hero-title, .quote-text { font-size: 2.4rem; }
+    .about-block p, .quote-sub { font-size: 1rem; }
+}
+
+@media (max-width: 480px) {
+    .hero-title, .quote-text { font-size: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .hero-inner, body .about, body .team, body .login-wrapper { animation: none; }
+}
